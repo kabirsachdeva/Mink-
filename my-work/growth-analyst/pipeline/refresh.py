@@ -327,6 +327,17 @@ while d <= dt.date(cur.year, cur.month, 1):
 cur_key = mkey(cur)
 days_in_cur = calendar.monthrange(cur.year, cur.month)[1]
 cur_days = last_full_day.day if mkey(last_full_day) == cur_key else 0
+# Sales come from the POS (the same bills as allscents.themink.cloud/sales); the MIS only gives costs.
+# MIS gross is kept as 'misg' for the cross-check. Months before the POS starts keep the MIS gross.
+pos_from = mkey(min(o['d'] for o in O))
+n_pos_g = 0
+for s_ in stores.values():
+    for k, e in s_['m'].items():
+        if k == cur_key or kdate(k) <= kdate(pos_from):
+            continue
+        g = pos_m.get((s_['name'], k), 0)
+        if g > 0:
+            e['misg'] = e['v'][0]; e['v'][0] = round(g); e['src'] = 'POS'; n_pos_g += 1
 for s in stores.values():
     known = sorted(s['m'], key=kdate)
     base = s['m'][known[-1]]['v'][1:] if known else None
@@ -568,7 +579,7 @@ data = {
     'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
     'cur_days_in_month': days_in_cur, 'insight_months': full, 'week': week, 'd0': d0.isoformat(), 'dend': end.isoformat(),
-    'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs and official gross to ' + mis_last],
+    'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs to ' + mis_last + ' (sales come from the POS)'],
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
                 'Site export': [os.path.basename(site_f), fdate(site_f), 'gross by location after the MIS'] if site_f else None},

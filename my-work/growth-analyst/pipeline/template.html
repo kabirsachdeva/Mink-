@@ -381,7 +381,7 @@ nav.tabs button.sg{color:#8a6416;font-style:italic}nav.tabs button.sg.on{backgro
 <div class="grid g2">
 <div class="card"><h3>Rules</h3><ul>
 <li><b>Scope:</b> All Scents, All Shades and All Bling kiosks only. Mini counters, Estailo, Love &amp; More, Noise, the warehouse and test logins are left out.</li>
-<li><b>Gross:</b> the MIS figure where the MIS has it; after that, the site export (if downloaded) or the POS export.</li>
+<li><b>Gross (sales):</b> from the POS bills, the same data as allscents.themink.cloud/sales, with repeated export lines and no-bill drafts removed. The MIS is used only for costs (rent, staff, misc). Months before the POS starts use the MIS gross.</li>
 <li><b>Costs:</b> the MIS. Months after the last MIS month reuse that month's costs and are marked <span class="tag est">est</span>. The current month is month-to-date, with costs cut to the days covered, marked <span class="tag mtd">MTD</span>.</li>
 <li><b>CM1 margin switch (top right):</b> MIS 55% is the flat rate the MIS uses. Real mix gives each store brand its own margin, from what its kiosks actually sold in the last 3 months: All Scents (Bla Bli Blu 50%, IKYK 52.5%, Oud Legacy 60%, the rest 55%), All Shades (Ted Smith 60%, Project Shades 55%), All Bling (55% until its brand margins are added). Hover the button to see each rate. Free bottles are not in the MIS.</li>
 <li><b>Returning customer:</b> a bill whose phone number billed before on an earlier day. Numbers used on more than 15 days are treated as staff or dummy numbers and ignored.</li></ul></div>
@@ -493,8 +493,8 @@ function renderOv(){const st=S();const bn=BRAND==='all'?'All three brands':BRAND
  $('ovKpis').innerHTML=K.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v'+(k[0].startsWith('CM2')?' '+cls(k[3]):'')+'">'+k[1]+'</div><div class="d'+(k[3]!=null&&!k[0].startsWith('CM2')?' '+cls(k[3]):'')+'">'+k[2]+'</div></div>').join('');
  /* charts data */
  const ms=M.slice(-13);
- charts.gross=ms.map(m=>{const rows=st.filter(s=>s.m[m]);const v=sum(rows,s=>s.m[m].v[0]);const isM=m===D.cur;const est=sum(rows.filter(s=>s.m[m].src!=='MIS'&&s.m[m].src!=='All Shades MIS'),s=>s.m[m].v[0])>v*.05;
-  return{x:m.replace('-',' ’'),v,pat:isM,c:'var(--s1)',tip:'<b>'+m+(isM?' (month to date, '+D.cur_days+' days)':'')+'</b><br>Gross '+L(v)+'<br>'+rows.length+' kiosks trading'+(est?'<br>Includes POS figures (no MIS yet)':'')};});
+ charts.gross=ms.map(m=>{const rows=st.filter(s=>s.m[m]);const v=sum(rows,s=>s.m[m].v[0]);const isM=m===D.cur;const est=sum(rows.filter(s=>s.m[m].est),s=>s.m[m].v[0])>v*.05;
+  return{x:m.replace('-',' ’'),v,pat:isM,c:'var(--s1)',tip:'<b>'+m+(isM?' (month to date, '+D.cur_days+' days)':'')+'</b><br>Gross '+L(v)+'<br>'+rows.length+' kiosks trading'+(est?'<br>Costs estimated (no MIS yet)':'')};});
  $('gmHint').textContent=D.cur?'· '+D.cur+' is month to date (dashed)':'';
  charts.cm2=FULL.slice(-12).map(m=>{const rows=st.filter(s=>hasCost(s,m));const X=rows.map(s=>pl(s.m[m],RT(s)));const v=sum(X,x=>x.cm2),est=sum(X.filter(x=>x.est),x=>x.opex)>sum(X,x=>x.opex)*.05;const pos=X.filter(x=>x.cm2>=0).length;
   return{x:m.replace('-',' ’'),v,c:est?'var(--s1-soft)':(v<0?'var(--neg)':'var(--s1)'),tip:'<b>'+m+'</b>'+(est?' (5%+ of costs estimated)':X.some(x=>x.est)?' (a few kiosks on estimated costs)':'')+'<br>CM2 '+SK(v)+'<br>CM1 '+LK(sum(X,x=>x.cm1))+' − OPEX '+LK(sum(X,x=>x.opex))+'<br>'+pos+' of '+X.length+' kiosks positive'};});
@@ -852,7 +852,7 @@ function renderIns(){
  const A=S().filter(s=>hasCost(s,wEnd)).map(s=>{const ms=WIN.filter(m=>hasCost(s,m));const X=ms.map(m=>pl(s.m[m],RT(s)));const n=ms.length;const t=k=>sum(X,x=>x[k]);const p=s.pos||{};
   return{s,name:s.name,city:s.city,region:s.region,comp:s.comp,sqft:s.sqft||null,spsf:s.sqft?t('g')/n/1.18*12/s.sqft:null,rpsf:s.sqft?t('rent')/n/s.sqft:null,age:ageAt(s,wEnd),g:t('g')/n,cm2:t('cm2')/n,rent:t('rent')/n,rentp:t('g')?t('rent')/t('g')*100:0,staffp:t('g')?t('staff')/t('g')*100:0,est:X.some(x=>x.est),
   aov:p.aov,gift:p.gift,rep:p.rep,zero:p.zero,bbb:p.bbb,bpd:p.bpd,logged:p.possible?Math.min(100,p.days/p.possible*100):null,possible:p.possible};});
- $('iMeta').textContent='Window: '+WIN[0]+' to '+wEnd+', average CM2 per month at CM1 '+rateLab()+'. '+A.length+' kiosks with cost data'+(BRAND==='all'?' across the three brands':', '+BRAND)+'. P&L from the MIS; counter behaviour from the POS export.'+(A.some(x=>x.est)?' Some months use estimated costs.':'');
+ $('iMeta').textContent='Window: '+WIN[0]+' to '+wEnd+', average CM2 per month at CM1 '+rateLab()+'. '+A.length+' kiosks with cost data'+(BRAND==='all'?' across the three brands':', '+BRAND)+'. Sales from the POS, costs from the MIS; counter behaviour from the POS export.'+(A.some(x=>x.est)?' Some months use estimated costs.':'');
  if(!A.length){['iHead','iWork','iNot','iComp','iData'].forEach(i=>$(i).innerHTML='<p class="hint">No kiosks with cost data for this filter.</p>');['iCmp','iDiag','iReg'].forEach(i=>$(i).innerHTML='');$('iCmpNote').textContent='';$('iRegNote').textContent='';return;}
  const P=A.filter(x=>x.cm2>=0),Ng=A.filter(x=>x.cm2<0),tot=sum(A,x=>x.cm2);
  const regs={};A.forEach(x=>{(regs[x.region]=regs[x.region]||[]).push(x);});
@@ -907,11 +907,11 @@ function renderIns(){
  $('iReg').innerHTML='<tr><th>Region</th><th class="num">Kiosks</th><th class="num">Profitable</th><th class="num">CM2 / month</th><th class="num">Rent % gross</th></tr>'+R.map(o=>'<tr><td>'+esc(o.r)+'</td><td class="num">'+o.a.length+'</td><td class="num">'+o.a.filter(x=>x.cm2>=0).length+'</td><td class="num '+cls(o.c)+'">'+SK(o.c)+'</td><td class="num">'+o.rp.toFixed(0)+'%</td></tr>').join('');
  $('iRegNote').textContent='City and region mapping lives in pipeline/store_master.json. Please correct any that are wrong.';
  const medRep=avgv(A.map(x=>x.rep));const sus=A.filter(x=>x.rep!=null&&medRep&&x.rep>Math.max(25,3*medRep)).sort((a,b)=>b.rep-a.rep);
- const diff=S().map(s=>{const v=s.m[wEnd],pg=s.posg&&s.posg[wEnd];return v&&v.src==='MIS'&&pg?{s,mis:v.v[0],pos:pg,d:pg/v.v[0]-1}:null;}).filter(x=>x&&Math.abs(x.d)>.1&&Math.abs(x.pos-x.mis)>20000).sort((a,b)=>Math.abs(b.pos-b.mis)-Math.abs(a.pos-a.mis));
+ const diff=S().map(s=>{const v=s.m[wEnd],pg=s.posg&&s.posg[wEnd];return v&&v.misg&&pg?{s,mis:v.misg,pos:pg,d:pg/v.misg-1}:null;}).filter(x=>x&&Math.abs(x.d)>.1&&Math.abs(x.pos-x.mis)>20000).sort((a,b)=>Math.abs(b.pos-b.mis)-Math.abs(a.pos-a.mis));
  $('iData').innerHTML='<ul>'+(late.length?'<li><b>Bills keyed late at '+late.length+' kiosk'+(late.length>1?'s':'')+':</b> '+late.sort((a,b)=>a.logged-b.logged).map(x=>esc(x.name)+' ('+x.logged.toFixed(0)+'% of days)').join('; ')+'. Daily sales are being entered in batches. That hides real days, breaks the WhatsApp bill message and is a cash-control risk.</li>':'')+
   (sus.length?'<li><b>Returning-customer rates look too high</b> at '+sus.map(x=>esc(x.name)+' ('+x.rep.toFixed(0)+'%)').join(', ')+' vs a '+medRep.toFixed(0)+'% average. Likely staff entering the same number.'+SG('Check before trusting them.')+'</li>':'')+
   '<li><b>CM1 is a flat 55% in the MIS.</b> Switch CM1 to Real mix at the top to see the margin the actual brand mix earns. Free bottles are not in the MIS at all.</li>'+
-  (diff.length?'<li><b>MIS and POS gross differ by 10%+</b> in '+wEnd+' for '+diff.length+' kiosk'+(diff.length>1?'s':'')+': '+diff.slice(0,6).map(x=>esc(x.s.name)+' (MIS '+LK(x.mis)+' vs POS '+LK(x.pos)+')').join('; ')+'. The P&amp;L uses the MIS.</li>':'')+'</ul>';
+  (diff.length?'<li><b>MIS and POS gross differ by 10%+</b> in '+wEnd+' for '+diff.length+' kiosk'+(diff.length>1?'s':'')+': '+diff.slice(0,6).map(x=>esc(x.s.name)+' (MIS '+LK(x.mis)+' vs POS '+LK(x.pos)+')').join('; ')+'. The P&amp;L uses the POS for sales and the MIS only for costs, so ask whoever builds the MIS where these gaps come from.</li>':'')+'</ul>';
  const best=D.stores.filter(s=>hasCost(s,wEnd)).map(s=>({s,c:sum(WIN.filter(m=>hasCost(s,m)),m=>pl(s.m[m],RT(s)).cm2)})).sort((a,b)=>b.c-a.c).slice(0,3);
  $('dPilot').textContent=best.map(x=>x.s.name).join(', ');
 }
