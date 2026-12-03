@@ -1,7 +1,7 @@
 {
   "_readme": "Edit this file to fix a city, add a competitor, or map a new POS login to its MIS name. refresh.py reads it every run.",
   "cost_overrides": [],
-  "margins": {"_source": "CLAUDE.md Section 4 (our margin per brand). Shades and Bling brands not known yet: they use _default and show as assumed.", "_default": 0.55, "Fraganote": 0.55, "Bla Bli Blu": 0.50, "IKYK": 0.525, "La' French": 0.55, "Oud Legacy": 0.60, "Solera": 0.55, "Plix": 0.25},
+  "margins": {"_source": "CLAUDE.md Section 4 (our margin per brand). Shades and Bling brands not known yet: they use _default and show as assumed.", "_default": 0.55, "Fraganote": 0.55, "Bla Bli Blu": 0.50, "IKYK": 0.525, "La' French": 0.55, "Oud Legacy": 0.60, "Solera": 0.55, "Plix": 0.25, "Ted Smith": 0.60, "Project Shades": 0.55},
   "brands":["All Scents", "All Shades", "All Bling"],
   "exclude_pos_logins": ["Chattarpur Warehouse", "Dummy_EBO", "Dummy_EBO 2", "Asli Pappu Dhaba", "Love & More", "V3S Mall - Estailo", "Pacific Mall Subhash Nagar, Noise"],
   "exclude_pos_prefixes": ["Customer_", "NA_", "Dummy"],
