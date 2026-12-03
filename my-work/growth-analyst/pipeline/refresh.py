@@ -178,11 +178,24 @@ def mixline(r, d, v, q):
 
 
 orders = {}
+seen_lines, n_dup, v_dup, n_nobill, v_nobill = set(), 0, 0.0, 0, 0.0
 with open(pos_f, encoding='utf-8', errors='replace') as fh:
     for r in csv.DictReader(fh):
         try:
             d = dt.datetime.strptime(r['OrderDateTime'][:10], '%d/%m/%Y').date()
         except ValueError:
+            continue
+        # the export repeats some bill lines (same order, item, qty, value and time; a new row id): count each once
+        lk_ = (r['Order_Id'], r['Variant_Id'], r['Quantity'], r['TotalValue'], r['OrderDateTime'])
+        if lk_ in seen_lines:
+            if canon(r['SourceName']):
+                n_dup += 1; v_dup += num(r['TotalValue'])
+            continue
+        seen_lines.add(lk_)
+        # orders with no bill number are drafts / held bills, not sales (the site leaves them out too)
+        if not (r['BillNo'] or '').strip():
+            if canon(r['SourceName']):
+                n_nobill += 1; v_nobill += num(r['TotalValue'])
             continue
         o = orders.get(r['Order_Id'])
         if o is None:
@@ -201,6 +214,8 @@ with open(pos_f, encoding='utf-8', errors='replace') as fh:
                 o['free'] += q
 
 pos_end = max(o['d'] for o in orders.values())
+if n_dup or n_nobill:
+    warn.append('POS export clean-up: dropped %d repeated bill lines (₹%s) and %d lines with no bill number (₹%s) at the kiosks.' % (n_dup, format(round(v_dup), ','), n_nobill, format(round(v_nobill), ',')))
 pos_mtime = dt.datetime.fromtimestamp(os.path.getmtime(pos_f)).date()
 last_full_day = pos_end - dt.timedelta(days=1) if pos_end >= pos_mtime else pos_end
 
