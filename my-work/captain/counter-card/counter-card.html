@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>All Scents counter card</title>
+<style>
+@page{size:105mm 148mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",Arial,sans-serif;color:#111;background:#ddd}
+.card{width:105mm;height:148mm;background:#fff;padding:6mm 6mm 5mm;display:flex;flex-direction:column;page-break-after:always;overflow:hidden;margin:0 auto 6mm}
+@media print{body{background:#fff}.card{margin:0}}
+.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.2mm solid #111;padding-bottom:1.6mm;margin-bottom:2.4mm}
+.top h1{font-size:15pt;font-weight:800;letter-spacing:-.2pt}
+.top span{font-size:7pt;color:#555}
+.step{display:grid;grid-template-columns:7mm 1fr;gap:2mm;padding:1.7mm 0;border-bottom:.25mm solid #bbb}
+.step:last-of-type{border-bottom:0}
+.n{width:7mm;height:7mm;border-radius:50%;background:#111;color:#fff;font-weight:800;font-size:10pt;display:flex;align-items:center;justify-content:center}
+.q{font-size:9.6pt;font-weight:800;line-height:1.2}
+.do{font-size:8pt;line-height:1.3;margin-top:.5mm}
+.say{font-size:8pt;line-height:1.3;margin-top:.8mm;padding:.8mm 1.6mm;border-left:.8mm solid #e0218a;background:#f6f6f6;font-style:italic}
+.code{font-family:Consolas,monospace;font-weight:700;font-style:normal;background:#111;color:#fff;padding:0 1mm;border-radius:.6mm;font-size:7.6pt}
+.qr{display:flex;gap:2mm;align-items:center;margin-top:1mm}
+.qrbox{width:15mm;height:15mm;border:.4mm dashed #888;font-size:5.6pt;color:#777;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;flex:none}
+.foot{margin-top:auto;font-size:6.8pt;color:#444;border-top:.25mm solid #bbb;padding-top:1.4mm;line-height:1.3}
+.foot b{color:#111}
+table{width:100%;border-collapse:collapse;font-size:7.8pt;margin-top:1mm}
+th{text-align:left;font-size:7pt;color:#555;border-bottom:.4mm solid #111;padding:1mm .8mm}
+td{border-bottom:.25mm solid #ccc;padding:1.25mm .8mm;vertical-align:top;line-height:1.25}
+td:first-child{width:12mm}
+.sec{font-size:9.6pt;font-weight:800;margin:2.6mm 0 .6mm}
+.ex{font-size:7.8pt;line-height:1.35}
+.never{font-size:7.6pt;line-height:1.4;margin-top:.6mm}
+.never b{color:#c0005f}
+</style>
+</head>
+<body>
+
+<!-- FRONT: the five steps -->
+<section class="card">
+<div class="top"><h1>Before you print the bill</h1><span>All Scents · staff only</span></div>
+
+<div class="step"><div class="n">1</div><div>
+<div class="q">Bill ₹2,000 or more? Add the free 100ml.</div>
+<div class="do">One gift per ₹2,000 (two at ₹4,000). Only after they've chosen, never as the opener.</div>
+<div class="say">"Your bill comes with one more from us. Pick any one from these. Try it first if you like."</div>
+<div class="do">₹1,600 to ₹1,999: mention it once. "You're just ₹__ away from a free 100ml. No pressure."</div>
+</div></div>
+
+<div class="step"><div class="n">2</div><div>
+<div class="q">Any bottle at ₹0? Put a code in the remark box.</div>
+<div class="do">Gift = <span class="code">GWP</span>. Other codes are on the back. No code, no ₹0 bottle.</div>
+</div></div>
+
+<div class="step"><div class="n">3</div><div>
+<div class="q">Take the phone number and ask about WhatsApp.</div>
+<div class="say">"We'll WhatsApp your bill. Okay? If you reply YES to it, we'll tell you when new scents arrive here."</div>
+<div class="do">If they say no to messages, note <span class="code">NOWA</span> in the remark box.</div>
+</div></div>
+
+<div class="step"><div class="n">4</div><div>
+<div class="q">Ask: "First time with us? How did you find us?"</div>
+<div class="do">Remark box: <span class="code">NEW</span> or <span class="code">RPT</span>, then <span class="code">W</span> walk-by · <span class="code">I</span> Instagram · <span class="code">A</span> ad · <span class="code">F</span> friend. Example: <span class="code">NEW / W</span></div>
+</div></div>
+
+<div class="step"><div class="n">5</div><div>
+<div class="q">Hand over the bag, then ask for a review.</div>
+<div class="qr"><div class="qrbox">Stick this kiosk's Google review QR here</div>
+<div class="say" style="margin-top:0">"If you liked trying scents with us today, a Google review really helps us. Just scan this."</div></div>
+<div class="do">Ask every customer, not only the happy ones. Never offer anything for a review.</div>
+</div></div>
+
+<div class="foot"><b>Area manager checks 5 bills every Monday.</b> All five steps done on all five bills = a full score for this kiosk.</div>
+</section>
+
+<!-- BACK: codes and never-say -->
+<section class="card">
+<div class="top"><h1>₹0 bottle codes</h1><span>Remark box format: CODE / approver</span></div>
+
+<table>
+<thead><tr><th>Code</th><th>When</th><th>Who approves</th></tr></thead>
+<tbody>
+<tr><td><span class="code">GWP</span></td><td>Free 100ml from the gift list. One per ₹2,000 paid. Never on a bill under ₹2,000.</td><td>No approval needed</td></tr>
+<tr><td><span class="code">TST</span></td><td>Opening a new tester. Keep the empty bottle for your area manager.</td><td>Area manager</td></tr>
+<tr><td><span class="code">DMG</span></td><td>Bottle broken or leaking before sale. Take a photo.</td><td>Area manager</td></tr>
+<tr><td><span class="code">XCH</span></td><td>Exchange of a sold bottle.</td><td>Area manager</td></tr>
+<tr><td><span class="code">AUD</span></td><td>Stock audit correction.</td><td>Ops head only</td></tr>
+<tr><td><span class="code">STF</span></td><td>Mall or staff use.</td><td>Ops head only</td></tr>
+</tbody></table>
+<div class="ex" style="margin-top:1.2mm">Write it like <span class="code">TST / AM</span>. No names, no other words.</div>
+
+<div class="sec">Remark box on a paid bill</div>
+<div class="ex">Customer type and source, then WhatsApp if they refused:<br><span class="code">NEW / W</span> &nbsp; <span class="code">RPT / I</span> &nbsp; <span class="code">NEW / A / NOWA</span></div>
+
+<div class="sec">Never say</div>
+<div class="never"><b>✕</b> "Sale" or the offer as your opening line<br>
+<b>✕</b> "Cheap" or "sasta". Say "in your budget".<br>
+<b>✕</b> "Smells like [designer brand]", "dupe", "inspired by"<br>
+<b>✕</b> "Lasts all day", "pure", "natural", "skin-safe"<br>
+<b>✕</b> Giving the gift on a bill under ₹2,000 to close a sale</div>
+
+<div class="foot"><b>Not sure?</b> Message your area manager before you print the bill.</div>
+</section>
+
+</body>
+</html>

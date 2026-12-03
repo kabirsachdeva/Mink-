@@ -1,0 +1,16 @@
+# Dashboard pipeline
+
+Builds `../dashboard.html` for All Scents, All Shades and All Bling kiosks.
+
+```
+PYTHONIOENCODING=utf-8 python -W ignore refresh.py            # newest files in Downloads
+PYTHONIOENCODING=utf-8 python -W ignore refresh.py --site X   # also use a site Export Excel
+```
+
+| File | What it is |
+|---|---|
+| `refresh.py` | Reads MIS + POS CSV + All Shades MIS (+ site export), computes everything, writes `../dashboard.html` and `../data/dashboard-data.json`, archives the old page |
+| `template.html` | The page design and all chart/table logic. Data is injected at `/*DATA*/null` |
+| `store_master.json` | Exclusions, POS-login → MIS-name map, city/region, competitors. Edit this, not the code |
+| `refresh-dashboard.SKILL.md` | The skill. Copy to `.claude/skills/refresh-dashboard/SKILL.md` |
+| `legacy/` | The 2 Dec scripts the previous dashboard was built with (reference only) |

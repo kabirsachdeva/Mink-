@@ -1,0 +1,125 @@
+<!--TABS-->
+<div id="tab-pnl" class="tab" hidden>
+<section class="hero"><h1>Kiosk P&amp;L</h1><div class="date">Monthly, kiosk by kiosk · Source: TheMink_MIS_02122026.xlsx, Stores Data sheet · MIS rule: net = gross ÷ 1.18, CM1 = rate × net</div></section>
+<section class="card ctl">
+<label>Month <select id="pMonth"></select></label>
+<label>CM1 rate <select id="pRate"><option value="0.55">55% (MIS flat rate)</option><option value="0.53">53% (true brand blend)</option></select></label>
+<label>Show <select id="pBrand"><option value="as">All Scents kiosks</option><option value="all">All Mink kiosks</option></select></label>
+<button id="pCsv" type="button">Download CSV</button>
+</section>
+<section class="kpis" id="pKpis"></section>
+<section class="card"><h3>Every kiosk, selected month <span class="hint">Click a column to sort. Click a kiosk for its month-by-month statement.</span></h3>
+<div class="scroll"><table id="pTable" class="pl"></table></div></section>
+<section class="card" id="pDetail" hidden></section>
+</div>
+
+<div id="tab-ins" class="tab" hidden>
+<section class="hero"><h1>Kiosk insights</h1><div class="date">Window: Sep to Nov 2026 (3-month average CM2 at 55%). P&amp;L from the MIS; counter behaviour from the POS export (Sales Data Official_rows.csv).</div>
+<p id="iHead"></p></section>
+<section class="two">
+<div class="card good"><h3>What is working</h3><div id="iWork"></div></div>
+<div class="card bad"><h3>What is not working</h3><div id="iNot"></div></div>
+</section>
+<section class="card"><h3>Profitable vs loss-making kiosks: what actually differs</h3><p class="hint">Medians for the two groups. Rent and sales separate them. Counter behaviour barely does.</p><div class="scroll"><table id="iCmp"></table></div><p id="iCmpNote" class="note"></p></section>
+<section class="card"><h3>Loss-making kiosks: likely reasons and the fix</h3><p class="hint">Reasons are flagged by rules on the data (thresholds in the last column of the legend). Confirm with the area manager before acting.</p><div class="scroll"><table id="iDiag"></table></div>
+<details class="legend"><summary>How reasons are flagged</summary><ul>
+<li><b>Rent too high:</b> rent is 40% or more of gross. Healthy kiosks run at about 20 to 25%.</li>
+<li><b>Still ramping:</b> open 4 months or less.</li>
+<li><b>Low traffic:</b> under 4 bills a day across the days it was open.</li>
+<li><b>Gift offer skipped:</b> under 20% of ₹2,000+ bills got the free 100ml.</li>
+<li><b>Bills keyed late:</b> sales logged on under 60% of open days, so bills are being batched.</li>
+<li><b>Low-margin mix:</b> Bla Bli Blu (50% margin) is 40% or more of sales.</li>
+<li><b>Free-bottle leak:</b> free bottles are 20% or more of paid bottles.</li>
+<li><b>Staff cost high:</b> staff is 30% or more of gross.</li></ul></details></section>
+<section class="two">
+<div class="card"><h3>Is competition hurting CM2?</h3><div id="iComp"></div></div>
+<div class="card"><h3>By region</h3><div class="scroll"><table id="iReg"></table></div><p id="iRegNote" class="note"></p></div>
+</section>
+<section class="card"><h3>Data you can't trust yet</h3><div id="iData"></div></section>
+</div>
+
+<div id="tab-rep" class="tab" hidden>
+<section class="hero"><h1>Repeat customers, WhatsApp and email</h1><div class="date">Sources: Retention Manager (my-work/retention-manager/2026-12-02-index.md), POS export, CLAUDE.md S5</div>
+<p>Only 6.3% of customers ever come back, yet they spend more (₹1,731 vs ₹1,568) and 91% return to the same kiosk. The repeat engine is local: the kiosk, the staff member, a reason to come back and try.</p></section>
+<section class="kpis">
+<div class="kpi"><div class="n">Customers who return</div><div class="v">6.3%</div><div class="p">Target 12% in 12 months</div></div>
+<div class="kpi"><div class="n">Their share of revenue</div><div class="v">15.4%</div><div class="p">CLAUDE.md says 19.3%</div></div>
+<div class="kpi"><div class="n">Return within 14 days</div><div class="v">25%</div><div class="p">Median gap 47 days</div></div>
+<div class="kpi"><div class="n">Same kiosk on return</div><div class="v">91%</div><div class="p">Sign messages from the kiosk</div></div>
+<div class="kpi"><div class="n">Opted in today</div><div class="v">0</div><div class="p">Counter card step 3 fixes this</div></div>
+</section>
+<section class="card"><h3>How to double down on repeat customers</h3><ol class="steps">
+<li><b>Capture consent on every bill.</b> Counter card step 3. Wording must name the purpose: <i>"Reply YES and we'll WhatsApp you about new scents and offers at this kiosk."</i> (DPDP Act 2023: consent covers only the purpose you stated.)</li>
+<li><b>Fix identity.</b> Stop staff typing their own or dummy numbers (16.4% of bills today). Without a clean phone, a returning customer looks new.</li>
+<li><b>Tag the staff member on the bill.</b> Customers return for the person. A staff code lets the message come from "Rahul at Lake Shore", and lets you pay a small incentive per returning customer.</li>
+<li><b>Give a reason to come back that isn't a discount:</b> new arrivals to try, a scent they haven't tried yet, refills of what they bought, a gift moment. Offers are a thank-you to regulars, not the headline.</li>
+<li><b>Reward the second visit, not the first.</b> The biggest drop is first visit to second. A small "second visit" gift (a 10ml sample of a scent they haven't tried) is cheaper than any discount and fits try-first.</li>
+<li><b>Run a simple regulars list per kiosk.</b> Spend ₹3,000+ in 180 days = regular (~1,255 people today). Staff greet them by name and get first look at new arrivals.</li>
+</ol></section>
+<section class="card"><h3>WhatsApp flows to switch on, in order</h3><div class="scroll"><table class="flows"><tr><th>When</th><th>Message</th><th>Goal</th><th>Type</th></tr>
+<tr><td>Within 10 minutes of the bill</td><td>Bill + "Reply YES for new scents and offers at {kiosk}"</td><td>Opt-in</td><td>Utility (~₹0.12 to 0.15)</td></tr>
+<tr><td>Day 3</td><td>"How is {scent} settling on you?" + Google review link</td><td>Reviews, feedback</td><td>Marketing</td></tr>
+<tr><td>Day 21</td><td>"There were a few you didn't get to try. Come by {kiosk} this weekend."</td><td>First to second visit</td><td>Marketing</td></tr>
+<tr><td>New stock lands</td><td>"3 new scents just came in at {mall}. Try them on your wrist."</td><td>Visit</td><td>Marketing</td></tr>
+<tr><td>Day 50 (50ml) / day 80 (100ml)</td><td>"Running low on {scent}? Reply and we'll keep one aside, or send it home."</td><td>Reorder, home delivery</td><td>Marketing</td></tr>
+<tr><td>Valentine's, Rakhi, Diwali, birthday</td><td>Gift sets, "smell it before you gift it"</td><td>Gifting</td><td>Marketing</td></tr>
+<tr><td>Day 60 with no visit, regulars only</td><td>New arrivals, same staff member, no discount</td><td>Win-back</td><td>Marketing</td></tr>
+</table></div>
+<p class="note">Rules: no more than 4 marketing messages a month per person; stop after "STOP"; never the same week as another campaign to the same person. Templates already drafted in my-work/retention-manager/whatsapp/.</p></section>
+<section class="two">
+<div class="card"><h3>Which WhatsApp tool</h3>
+<p>You need a WhatsApp Business API provider (a "BSP"), not the free WhatsApp Business app. The app can't automate bill messages, can't send to thousands, and risks the number being blocked.</p>
+<div class="scroll"><table><tr><th>Option</th><th>What it costs</th><th>Fit</th></tr>
+<tr><td><b>AiSensy</b></td><td>Plans from ₹1,500/month; marketing about ₹1.09/msg, utility about ₹0.145/msg (vendor's own rates)</td><td>Simple, India-first, good for broadcasts and opt-in tracking</td></tr>
+<tr><td><b>WATI</b></td><td>Marketing about ₹0.86/msg on its India page, plus a platform plan</td><td>Stronger automation and shared team inbox</td></tr>
+<tr><td><b>Interakt, Gallabox, MSG91</b></td><td>Similar model; get a current rate card</td><td>Compare on POS integration</td></tr>
+<tr><td>Meta base rate (India)</td><td>Marketing about ₹0.86, utility about ₹0.115 per message from 1 Jan 2026</td><td>Every provider adds a markup on this</td></tr>
+</table></div>
+<p><b>The deciding question is not price, it's your POS.</b> Pick the provider that can receive a "bill closed" event from your billing software (webhook or API) so the bill message fires by itself. Ask your POS vendor which WhatsApp providers they already connect to.</p>
+<p><b>Budget:</b> ~6,300 bill messages a month at utility rate ≈ ₹1,000. 10,000 marketing messages ≈ ₹9,000 to ₹11,000. Plus the plan. Under ₹15k a month at today's scale.</p>
+<p class="note">Rates from vendor pages checked 3 Dec 2026; they disagree and change. Confirm GST and markups before you sign.</p></div>
+<div class="card"><h3>Email: later, not now</h3>
+<p>The POS has no email field and your customer lives on WhatsApp. Email would cost staff time at the counter for a channel few of them open.</p>
+<ul><li><b>Now:</b> skip it. Put all effort into WhatsApp opt-ins.</li>
+<li><b>When it's worth it:</b> once you sell online or run corporate gifting (B2B buyers do read email).</li>
+<li><b>How:</b> collect email only when a customer asks for an e-bill. Use a low-cost tool such as Brevo or Zoho Campaigns. The three email templates are already drafted in my-work/retention-manager/email/.</li></ul>
+<h3 style="margin-top:16px">What to measure monthly</h3>
+<ul><li>Opt-in rate per kiosk (target 30% of bills)</li><li>Repeat bill share, clean phones only (9.3% → 12%)</li><li>Revenue from customers who got a message in the last 30 days</li><li>Opt-outs per 1,000 messages (keep under 10)</li></ul></div>
+</section>
+</div>
+
+<div id="tab-del" class="tab" hidden>
+<section class="hero"><h1>Hyperlocal home delivery</h1><div class="date">A plan, not live data. Pilot before rolling out.</div>
+<p>Home delivery fits the try-first idea only one way: for scents the customer has already tried. Reorders, "keep one aside", and gifts of a scent they wore at the kiosk. It should never replace the first visit.</p></section>
+<section class="two">
+<div class="card"><h3>How it works</h3><ol class="steps">
+<li><b>Order comes in on WhatsApp:</b> a reply to the day-50/80 reorder message, or a customer messages the kiosk.</li>
+<li><b>Payment first:</b> staff send a UPI payment link and bill it in the POS with a <code>DLV</code> tag.</li>
+<li><b>Pack at the kiosk:</b> sealed box, bill inside, a small sample of one new scent (the reason to visit next time).</li>
+<li><b>Book a rider on demand:</b> Porter, Borzo, Rapido parcel, Shadowfax or Shiprocket Quick. Same-day, typically within 5 to 8 km of the mall.</li>
+<li><b>Track and confirm:</b> share the tracking link on WhatsApp; follow up the next day.</li></ol></div>
+<div class="card"><h3>Does it pay?</h3><div class="scroll"><table><tr><th>Per delivered order</th><th class="num">₹</th></tr>
+<tr><td>Average bill (repeat customer)</td><td class="num">1,731</td></tr>
+<tr><td>Net of GST (÷ 1.18)</td><td class="num">1,467</td></tr>
+<tr><td>CM1 at 53%</td><td class="num">778</td></tr>
+<tr><td>Rider, assumed (check local rates)</td><td class="num">−80</td></tr>
+<tr><td>Packaging and sample</td><td class="num">−40</td></tr>
+<tr><td><b>Contribution per order</b></td><td class="num"><b>~658</b></td></tr></table></div>
+<p>Rent and staff are already paid, so this is almost all extra. 10 orders a day across the pilot kiosks ≈ ₹2 L a month of contribution. Rule of thumb: free delivery at ₹2,000+, ₹49 below that.</p></div>
+</section>
+<section class="two">
+<div class="card"><h3>Pilot: 3 kiosks, 4 weeks</h3><ul>
+<li><b>Where:</b> Lake Shore Thane, JHV Varanasi, Pacific Jasola. Highest CM2, steady stock, enough past customers nearby.</li>
+<li><b>Who:</b> opted-in customers only, plus anyone who messages the kiosk.</li>
+<li><b>Success:</b> 3+ orders a day per kiosk, under 2% damaged or returned, delivery cost under 6% of bill.</li>
+<li><b>Then:</b> roll out to every kiosk with 15+ opted-in regulars nearby.</li></ul></div>
+<div class="card"><h3>Before the first delivery</h3><ul>
+<li><b>Perfume is flammable.</b> Road hyperlocal is generally fine, but confirm each partner's dangerous-goods policy in writing.</li>
+<li><b>Stock:</b> deliver from kiosk stock only if it doesn't leave the counter short; else from Chattarpur warehouse for NCR.</li>
+<li><b>Brand rules:</b> check with Fraganote and Bla Bli Blu that home delivery doesn't break their channel terms or online-price parity.</li>
+<li><b>Returns:</b> damaged or leaking only, photo on delivery.</li>
+<li><b>Mall lease:</b> some leases restrict selling outside the unit. Check before advertising it.</li></ul>
+<p class="note">Provider names from vendor and trade pages, checked 3 Dec 2026. Coverage varies by city; Tier-2 cities may have only one or two options.</p></div>
+</section>
+</div>
+<!--/TABS-->

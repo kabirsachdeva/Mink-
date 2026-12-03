@@ -1,0 +1,44 @@
+{
+  "_readme": "Edit this file to fix a city, add a competitor, or map a new POS login to its MIS name. refresh.py reads it every run.",
+  "cost_overrides": [],
+  "brands":["All Scents", "All Shades", "All Bling"],
+  "exclude_pos_logins": ["Chattarpur Warehouse", "Dummy_EBO", "Dummy_EBO 2", "Asli Pappu Dhaba", "Love & More", "V3S Mall - Estailo", "Pacific Mall Subhash Nagar, Noise"],
+  "exclude_pos_prefixes": ["Customer_", "NA_", "Dummy"],
+  "exclude_pos_contains": ["- Mini", "Warehouse", "Estailo", "Noise", "Love & More"],
+  "pos_to_mis": {
+    "Viviana Mall": "Lake Shore Mall - Thane",
+    "Uncommon EBO Varanasi": "JHV Mall, Varanasi",
+    "Uncommon EBO TI Bhilai": "Surya Treasure Island Mall, Bhilai",
+    "Uncommon EBO Ghazibad": "The Opulent Mall, Ghaziabad",
+    "G Square": "G Square - Solan",
+    "Avani Mall": "Avani Riverside Mall",
+    "Capital Mall": "The Capital Mall",
+    "Pacific Mall Jashola": "Pacific Mall Jasola",
+    "V3S Mall": "V3S Mall Nirman Vihar",
+    "allscentpopup": "All Scent Popup",
+    "Pacific Mall Subhash Nagar": "PVR Pacific Mall (Subhash Nagar)",
+    "Pacfic Mall Dwarka": "Pacific D21 Mall"
+  },
+  "city": {
+    "JHV Mall, Varanasi": "Varanasi|UP", "The Opulent Mall, Ghaziabad": "Ghaziabad|Delhi NCR", "Surya Treasure Island Mall, Bhilai": "Bhilai|Chhattisgarh",
+    "G Square - Solan": "Solan|North (other)", "Acropolis Mall": "Kolkata|Kolkata", "Avani Riverside Mall": "Howrah|Kolkata", "The Capital Mall": "?|Unmapped",
+    "Logix Mall Noida": "Noida|Delhi NCR", "Mani Square Mall": "Kolkata|Kolkata", "MGF Mall Gurgaon": "Gurgaon|Delhi NCR", "Lake Shore Mall - Thane": "Thane|West",
+    "Pacific D21 Mall": "Dwarka|Delhi NCR", "The Mall of Faridabad": "Faridabad|Delhi NCR", "V3S Mall Nirman Vihar": "Delhi|Delhi NCR", "Pacific Mall Jasola": "Delhi|Delhi NCR",
+    "Pacific Mall Faridabad": "Faridabad|Delhi NCR", "Fun Republic Mall, Lucknow": "Lucknow|UP", "PVR Pacific Mall (Subhash Nagar)": "Delhi|Delhi NCR", "All Scent Popup": "Pop-up|Unmapped",
+    "Mall Of Dehradun": "Dehradun|Uttarakhand", "Pacific Mall Dehradhun": "Dehradun|Uttarakhand", "Aurum Square Mall Big": "?|Unmapped", "Aurum Square Mall Small": "?|Unmapped",
+    "MGF Mall - Jaipur": "Jaipur|Rajasthan", "Pacific Mall-NSP,Pitampura": "Delhi|Delhi NCR", "Pink Square Mall - Jaipur": "Jaipur|Rajasthan", "P&M Mall - Jamshedpur": "Jamshedpur|East (other)",
+    "Polo Central Mall - Agartala": "Agartala|East (other)", "City Centre Rohini": "Delhi|Delhi NCR", "Pebble Downtown": "Faridabad|Delhi NCR", "South City Mall": "Kolkata|Kolkata",
+    "Airia Mall": "Gurgaon|Delhi NCR", "Ambuja City Centre Mall": "Raipur|Chhattisgarh", "Raipur City Centre Mall": "Raipur|Chhattisgarh", "Zora The Mall Raipur": "Raipur|Chhattisgarh",
+    "BMS MALL, Jagdalpur": "Jagdalpur|Chhattisgarh", "City Mall 36, Bilaspur": "Bilaspur|Chhattisgarh", "Crystal Mall, Rajkot": "Rajkot|West", "Mittal Mall, Ajmer": "Ajmer|Rajasthan",
+    "Nexus Celebration Mall, Udaipur": "Udaipur|Rajasthan", "Rohini City Centre, All Bling": "Delhi|Delhi NCR", "RR Mall, Surat": "Surat|West", "Amanora Mall, All Scents": "Pune|West",
+    "City Centre 2, Hatiara": "Kolkata|Kolkata", "City Centre Mall, Siliguri": "Siliguri|East (other)", "Cosmos Mall, Siliguri": "Siliguri|East (other)", "Grand Highstreet, Hinjawadi": "Pune|West",
+    "Pacific Mall Jaipur, All Bling": "Jaipur|Rajasthan", "Pacific Mall Jaipur, All Scents": "Jaipur|Rajasthan", "Pacific Mall Jaipur, All Shades": "Jaipur|Rajasthan",
+    "City Centre Mall, Patna": "Patna|East (other)", "iThums Galleria, All Scents": "Greater Noida|Delhi NCR", "Nexus MBD Neopolis Mall, Ludhiana": "Ludhiana|North (other)",
+    "Z Square Mall, Kanpur": "Kanpur|UP", "City Life Mall Faridabad": "Faridabad|Delhi NCR", "Vega Circle, All Scents": "Siliguri|East (other)"
+  },
+  "competitors": {
+    "PVR Pacific Mall (Subhash Nagar)": "MYOP, Ajmal", "Pacific Mall-NSP,Pitampura": "Perfume Point", "Pacific Mall Jaipur, All Scents": "MYOP", "Pacific Mall Dehradhun": "Ajmal",
+    "Pebble Downtown": "Perfume Point", "Logix Mall Noida": "MYOP, Ajmal", "Nexus Celebration Mall, Udaipur": "Ajmal", "Nexus MBD Neopolis Mall, Ludhiana": "Ajmal", "Airia Mall": "Ajmal",
+    "Avani Riverside Mall": "Ajmal", "Z Square Mall, Kanpur": "MYOP", "Amanora Mall, All Scents": "MYOP", "Ambuja City Centre Mall": "MYOP", "Acropolis Mall": "Ajmal", "Lake Shore Mall - Thane": "Ajmal"
+  }
+}

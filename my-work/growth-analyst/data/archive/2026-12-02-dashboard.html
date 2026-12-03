@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All Scents, Growth Dashboard</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1c19;--muted:#7a736b;--line:#e8e2da;--accent:#7a4b2a;--alarm:#a23b2a;--alarmbg:#fbefec;--up:#2f6b3f;--down:#a23b2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}
+.hero h1{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.hero .date{color:var(--muted);font-size:13px;margin-top:2px}
+.hero p{font-size:22px;line-height:1.35;margin:14px 0 24px;max-width:860px}
+.banner{background:#fff4d6;border:1px solid #e8c766;padding:12px 16px;border-radius:8px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.alarm{background:var(--alarmbg);border:1px solid #e9c2b9;border-left:6px solid var(--alarm)}
+.alarm .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--alarm);font-weight:600}
+.alarm h2{margin:6px 0 8px;font-size:24px}.alarm .do{margin-top:12px;padding-top:12px;border-top:1px solid #e9c2b9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .n{font-size:12px;color:var(--muted)}.kpi .v{font-size:22px;font-weight:600;margin:4px 0}
+.kpi .p{font-size:12px;color:var(--muted)}.up{color:var(--up)}.down{color:var(--down)}
+h3{margin:0 0 12px;font-size:15px}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:12px}
+td.num,th.num{text-align:right}.nc{color:var(--muted);font-style:italic}
+.flag{color:var(--alarm);font-weight:600}ul{margin:0;padding-left:18px}li{margin:6px 0}a{color:var(--accent)}
+svg text{font-size:11px;fill:var(--muted)}
+</style></head><body><main>
+<script type="application/json" id="data">{
+  "as_of": "2026-12-02",
+  "week": {"start": "2026-11-25", "end": "2026-12-01"},
+  "brand": "All Scents (by Mink)",
+  "stage": "1Cr-50Cr",
+  "headline": "Gross hit ₹29.4 L, up 7.7% on last week, but about ₹1.98 L of the ₹2.10 L gain came from two kiosks; the other 46 like-for-like kiosks were flat (−0.8%) and bill size slipped 2.8%.",
+  "founder_truth": {
+    "source": "CLAUDE.md S4, S5, S7 (written Dec-26)",
+    "cac": null,
+    "ltv": null,
+    "aov": 1637,
+    "cm1_pct_mis": 55,
+    "breakeven_gross_per_kiosk_month": 204000,
+    "monthly_gross_nov": 11500000,
+    "repeat_customer_pct": 6.7,
+    "repeat_revenue_pct": 19.3,
+    "channel_mix": {"offline": 100, "online": 0}
+  },
+  "live": {
+    "source": "Downloads/Sales Data Official_rows.csv",
+    "revenue_7d": 2940995,
+    "revenue_prior_7d": 2730917,
+    "revenue_4w_avg": 2841958,
+    "lfl_revenue_7d": 2681958,
+    "lfl_revenue_prior_7d": 2704567,
+    "lfl_kiosks": 46,
+    "orders_7d": 1758,
+    "orders_prior_7d": 1586,
+    "orders_4w_avg": 1668,
+    "aov": 1673,
+    "aov_prior": 1722,
+    "aov_4w_avg": 1704,
+    "bottles_per_bill": 2.20,
+    "bottles_per_bill_prior": 2.25,
+    "new_customers": 1461,
+    "new_customers_prior": 1335,
+    "repeat_bill_share_pct": 11.6,
+    "repeat_bill_share_prior_pct": 9.1,
+    "kiosks_at_breakeven_pace": 30,
+    "kiosks_active": 50,
+    "kiosks_at_breakeven_pace_prior": 25,
+    "kiosks_active_prior": 48,
+    "breakeven_weekly": 47077,
+    "zero_value_bills": 74,
+    "zero_value_bills_prior": 59,
+    "cm1_blended_pct": 53.0,
+    "ad_spend_7d": 0,
+    "computed_cac": null,
+    "blended_roas": null,
+    "brand_mix_pct": {"Fraganote": 42.2, "Bla Bli Blu": 37.7, "IKYK": 6.8, "Oud Legacy": 6.4, "La' French": 4.6},
+    "brand_mix_prior_pct": {"Fraganote": 38.3, "Bla Bli Blu": 39.4, "IKYK": 8.0, "Oud Legacy": 8.7, "La' French": 3.9},
+    "per_channel": [
+      {"channel": "Mall kiosks (offline)", "revenue": 2940995, "orders": 1758, "spend": 0, "roas": null},
+      {"channel": "Online store", "revenue": null, "orders": null, "spend": null, "roas": null, "id": "online_store"},
+      {"channel": "Meta ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "meta_ads"},
+      {"channel": "Google ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "google_ads"}
+    ],
+    "trend_4w": [
+      {"week_start": "2026-10-28", "revenue": 2598673, "orders": 1620, "aov": 1604, "kiosks_at_breakeven": 24},
+      {"week_start": "2026-11-04", "revenue": 3171275, "orders": 1816, "aov": 1746, "kiosks_at_breakeven": 33},
+      {"week_start": "2026-11-11", "revenue": 2866967, "orders": 1650, "aov": 1738, "kiosks_at_breakeven": 28},
+      {"week_start": "2026-11-18", "revenue": 2730917, "orders": 1586, "aov": 1722, "kiosks_at_breakeven": 25},
+      {"week_start": "2026-11-25", "revenue": 2940995, "orders": 1758, "aov": 1673, "kiosks_at_breakeven": 30}
+    ]
+  },
+  "alarm": {
+    "metric": "Bills (paid orders)",
+    "this_week": 1758,
+    "prior_week": 1586,
+    "delta_pct": 10.8,
+    "driver": "About 110 of 172 extra bills came from Pink Square Mall Jaipur (10 to 73 bills) and RR Mall Surat (48 bills keyed between 11 am and 5:35 pm on 26 Nov, likely late entry). Like-for-like gross across 46 kiosks fell 0.8%; AOV fell 2.8% and bottles per bill 2.25 to 2.20.",
+    "recommended_action": "Kabir sends ops-manager/templates/gift-offer-counter-line.md today to the 9 kiosks that gave zero gifts on ₹2,000+ bills in Nov; area managers check one bill per kiosk by Friday.",
+    "expected_outcome": "Average bill at those 9 kiosks up 5 to 8% by the 15 Dec brief."
+  },
+  "gaps": [
+    {"metric": "Repeat revenue share", "founder": 19.3, "live": 15.4, "divergence_pct": 20.2, "flag": true, "live_source": "my-work/retention-manager/2026-12-02-index.md"},
+    {"metric": "AOV", "founder": 1637, "live": 1673, "divergence_pct": 2.2, "flag": false},
+    {"metric": "CM1 %", "founder": 55, "live": 53.0, "divergence_pct": 3.6, "flag": false},
+    {"metric": "Monthly gross", "founder": 11500000, "live": 11710154, "divergence_pct": 1.8, "flag": false}
+  ],
+  "missing": ["online_store", "meta_ads", "google_ads", "footfall", "landed_cost_by_kiosk", "voice_of_customer"],
+  "running_on_sample_data": false,
+  "cross_teammate_inputs": [
+    {"teammate": "Ops Manager", "file": "my-work/ops-manager/2026-12-02-index.md", "insight": "Gift offer skipped at 9 kiosks; kiosks running it grew AOV 7.7% Oct to Nov vs −1.9% elsewhere."},
+    {"teammate": "Retention Manager", "file": "my-work/retention-manager/2026-12-02-index.md", "insight": "6.3% of customers return and bring 15.4% of revenue, below CLAUDE.md's 19.3%."},
+    {"teammate": "Performance Marketer", "file": "my-work/performance-marketer/2026-12-02-index.md", "insight": "First ad test planned 10 to 16 Dec, ₹24k across 8 kiosks; this week is its baseline."},
+    {"teammate": "Content Lead", "file": "my-work/content-lead/2026-12-02-index.md", "insight": "Counter script counter-01 ships 3 Dec and targets bill size; next week's AOV is its first read."}
+  ]
+}
+</script>
+<section class="hero"><div id="banner"></div><h1 id="brand"></h1><div class="date" id="date"></div><p id="headline"></p></section>
+<section class="card alarm" id="alarm"></section>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h3 id="trendTitle"></h3><div id="trend"></div></section>
+<section class="card"><h3>Per channel</h3><table id="channels"></table></section>
+<section class="card"><h3>From the team</h3><ul id="cites"></ul></section>
+<section class="card"><h3>Gaps: founder figure vs live data</h3><table id="gaps"></table></section>
+</main>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const L=D.live||{};
+const inr=v=>v==null?null:'₹'+Math.round(v).toLocaleString('en-IN');
+const num=v=>v==null?null:v.toLocaleString('en-IN');
+const pct=(a,b)=>(a==null||!b)?null:((a-b)/b*100);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+if(D.running_on_sample_data)$('banner').innerHTML='<div class="banner"><b>Some of this dashboard is estimated.</b> See the brief for what is missing.</div>';
+$('brand').textContent=D.brand||'';
+$('date').textContent=(D.week?'Week '+D.week.start+' to '+D.week.end+' · ':'')+'as of '+(D.as_of||'');
+$('headline').textContent=D.headline||'';
+const A=D.alarm;
+if(A&&A.metric){$('alarm').innerHTML='<div class="lbl">The one number this week</div><h2>'+esc(A.metric)+': '+num(A.prior_week)+' → '+num(A.this_week)+' ('+(A.delta_pct>0?'+':'')+A.delta_pct+'%)</h2><div>'+esc(A.driver||'')+'</div>'+(A.recommended_action?'<div class="do"><b>Do this week:</b> '+esc(A.recommended_action)+(A.expected_outcome?'<br><b>Expected:</b> '+esc(A.expected_outcome):'')+'</div>':'');}
+else{$('alarm').innerHTML='<div class="lbl">Steady week</div><h2>Nothing crossed a threshold.</h2>';}
+const K=[
+ ['Revenue (7d)',inr(L.revenue_7d),inr(L.revenue_prior_7d),pct(L.revenue_7d,L.revenue_prior_7d)],
+ ['Like-for-like revenue ('+(L.lfl_kiosks||'')+' kiosks)',inr(L.lfl_revenue_7d),inr(L.lfl_revenue_prior_7d),pct(L.lfl_revenue_7d,L.lfl_revenue_prior_7d)],
+ ['Bills',num(L.orders_7d),num(L.orders_prior_7d),pct(L.orders_7d,L.orders_prior_7d)],
+ ['AOV',inr(L.aov),inr(L.aov_prior),pct(L.aov,L.aov_prior)],
+ ['Kiosks at break-even pace',L.kiosks_at_breakeven_pace!=null?L.kiosks_at_breakeven_pace+' of '+L.kiosks_active:null,L.kiosks_at_breakeven_pace_prior!=null?L.kiosks_at_breakeven_pace_prior+' of '+L.kiosks_active_prior:null,pct(L.kiosks_at_breakeven_pace,L.kiosks_at_breakeven_pace_prior)],
+ ['New customers',num(L.new_customers),num(L.new_customers_prior),pct(L.new_customers,L.new_customers_prior)]
+].filter(k=>k[1]!=null);
+$('kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="p">Prior '+(k[2]||'no data')+(k[3]!=null?' · <span class="'+(k[3]>=0?'up':'down')+'">'+(k[3]>=0?'▲ +':'▼ ')+k[3].toFixed(1)+'%</span>':'')+'</div></div>').join('');
+const T=(L.trend_4w||[]);
+$('trendTitle').textContent=T.length?'Revenue (bars) and bills (line), last '+T.length+' weeks':'No trend history yet';
+if(T.length){const w=960,h=230,p=40,bw=(w-2*p)/T.length;const mx=Math.max(...T.map(t=>t.revenue))*1.15;const mo=Math.max(...T.map(t=>t.orders))*1.25;
+let s='<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Weekly revenue and bills">';
+T.forEach((t,i)=>{const x=p+i*bw+bw*.2,bh=(h-2*p)*t.revenue/mx,y=h-p-bh;const last=i==T.length-1;
+s+='<rect x="'+x+'" y="'+y+'" width="'+bw*.6+'" height="'+bh+'" rx="3" fill="'+(last?'#7a4b2a':'#d8c6b5')+'"/>';
+s+='<text x="'+(x+bw*.3)+'" y="'+(h-p-8)+'" text-anchor="middle" style="fill:#fff">₹'+(t.revenue/1e5).toFixed(1)+' L</text>';
+s+='<text x="'+(x+bw*.3)+'" y="'+(h-p+16)+'" text-anchor="middle">wk of '+t.week_start.slice(5)+'</text>';});
+const pts=T.map((t,i)=>[p+i*bw+bw*.5,h-p-(h-2*p)*t.orders/mo]);
+s+='<polyline fill="none" stroke="#a23b2a" stroke-width="2" points="'+pts.map(q=>q.join(',')).join(' ')+'"/>';
+pts.forEach((q,i)=>{s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#a23b2a"/><text x="'+q[0]+'" y="'+(q[1]-9)+'" text-anchor="middle" style="fill:#a23b2a">'+num(T[i].orders)+' bills</text>';});
+s+='</svg>';$('trend').innerHTML=s;}
+const CH=(L.per_channel||[]);
+const cell=(v,f)=>v==null?'<td class="num nc">not connected</td>':'<td class="num">'+f(v)+'</td>';
+$('channels').innerHTML='<tr><th>Channel</th><th class="num">Revenue</th><th class="num">Bills</th><th class="num">Spend</th><th class="num">ROAS</th></tr>'+CH.map(c=>'<tr><td>'+esc(c.channel)+'</td>'+cell(c.revenue,inr)+cell(c.orders,num)+cell(c.spend,inr)+(c.roas==null?'<td class="num nc">n/a</td>':'<td class="num">'+c.roas+'x</td>')+'</tr>').join('');
+$('cites').innerHTML=(D.cross_teammate_inputs||[]).map(c=>'<li><b>'+esc(c.teammate)+'</b>: '+esc(c.insight)+' <a href="../../'+c.file+'">'+esc(c.file)+'</a></li>').join('')||'<li>No teammate inputs this week.</li>';
+const G=(D.gaps||[]);
+$('gaps').innerHTML='<tr><th>Metric</th><th class="num">Founder</th><th class="num">Live</th><th class="num">Gap</th></tr>'+G.map(g=>{const f=v=>v>10000?inr(v):num(v);return '<tr><td>'+esc(g.metric)+'</td><td class="num">'+f(g.founder)+'</td><td class="num">'+f(g.live)+'</td><td class="num '+(g.flag?'flag':'')+'">'+g.divergence_pct+'%'+(g.flag?' ⚑ past 20%':'')+'</td></tr>'}).join('');
+</script></body></html>

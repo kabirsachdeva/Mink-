@@ -1,0 +1,89 @@
+{
+  "as_of": "2026-12-02",
+  "week": {"start": "2026-11-25", "end": "2026-12-01"},
+  "brand": "All Scents (by Mink)",
+  "stage": "1Cr-50Cr",
+  "headline": "Gross hit ₹29.4 L, up 7.7% on last week, but about ₹1.98 L of the ₹2.10 L gain came from two kiosks; the other 46 like-for-like kiosks were flat (−0.8%) and bill size slipped 2.8%.",
+  "founder_truth": {
+    "source": "CLAUDE.md S4, S5, S7 (written Dec-26)",
+    "cac": null,
+    "ltv": null,
+    "aov": 1637,
+    "cm1_pct_mis": 55,
+    "breakeven_gross_per_kiosk_month": 204000,
+    "monthly_gross_nov": 11500000,
+    "repeat_customer_pct": 6.7,
+    "repeat_revenue_pct": 19.3,
+    "channel_mix": {"offline": 100, "online": 0}
+  },
+  "live": {
+    "source": "Downloads/Sales Data Official_rows.csv",
+    "revenue_7d": 2940995,
+    "revenue_prior_7d": 2730917,
+    "revenue_4w_avg": 2841958,
+    "lfl_revenue_7d": 2681958,
+    "lfl_revenue_prior_7d": 2704567,
+    "lfl_kiosks": 46,
+    "orders_7d": 1758,
+    "orders_prior_7d": 1586,
+    "orders_4w_avg": 1668,
+    "aov": 1673,
+    "aov_prior": 1722,
+    "aov_4w_avg": 1704,
+    "bottles_per_bill": 2.20,
+    "bottles_per_bill_prior": 2.25,
+    "new_customers": 1461,
+    "new_customers_prior": 1335,
+    "repeat_bill_share_pct": 11.6,
+    "repeat_bill_share_prior_pct": 9.1,
+    "kiosks_at_breakeven_pace": 30,
+    "kiosks_active": 50,
+    "kiosks_at_breakeven_pace_prior": 25,
+    "kiosks_active_prior": 48,
+    "breakeven_weekly": 47077,
+    "zero_value_bills": 74,
+    "zero_value_bills_prior": 59,
+    "cm1_blended_pct": 53.0,
+    "ad_spend_7d": 0,
+    "computed_cac": null,
+    "blended_roas": null,
+    "brand_mix_pct": {"Fraganote": 42.2, "Bla Bli Blu": 37.7, "IKYK": 6.8, "Oud Legacy": 6.4, "La' French": 4.6},
+    "brand_mix_prior_pct": {"Fraganote": 38.3, "Bla Bli Blu": 39.4, "IKYK": 8.0, "Oud Legacy": 8.7, "La' French": 3.9},
+    "per_channel": [
+      {"channel": "Mall kiosks (offline)", "revenue": 2940995, "orders": 1758, "spend": 0, "roas": null},
+      {"channel": "Online store", "revenue": null, "orders": null, "spend": null, "roas": null, "id": "online_store"},
+      {"channel": "Meta ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "meta_ads"},
+      {"channel": "Google ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "google_ads"}
+    ],
+    "trend_4w": [
+      {"week_start": "2026-10-28", "revenue": 2598673, "orders": 1620, "aov": 1604, "kiosks_at_breakeven": 24},
+      {"week_start": "2026-11-04", "revenue": 3171275, "orders": 1816, "aov": 1746, "kiosks_at_breakeven": 33},
+      {"week_start": "2026-11-11", "revenue": 2866967, "orders": 1650, "aov": 1738, "kiosks_at_breakeven": 28},
+      {"week_start": "2026-11-18", "revenue": 2730917, "orders": 1586, "aov": 1722, "kiosks_at_breakeven": 25},
+      {"week_start": "2026-11-25", "revenue": 2940995, "orders": 1758, "aov": 1673, "kiosks_at_breakeven": 30}
+    ]
+  },
+  "alarm": {
+    "metric": "Bills (paid orders)",
+    "this_week": 1758,
+    "prior_week": 1586,
+    "delta_pct": 10.8,
+    "driver": "About 110 of 172 extra bills came from Pink Square Mall Jaipur (10 to 73 bills) and RR Mall Surat (48 bills keyed between 11 am and 5:35 pm on 26 Nov, likely late entry). Like-for-like gross across 46 kiosks fell 0.8%; AOV fell 2.8% and bottles per bill 2.25 to 2.20.",
+    "recommended_action": "Kabir sends ops-manager/templates/gift-offer-counter-line.md today to the 9 kiosks that gave zero gifts on ₹2,000+ bills in Nov; area managers check one bill per kiosk by Friday.",
+    "expected_outcome": "Average bill at those 9 kiosks up 5 to 8% by the 15 Dec brief."
+  },
+  "gaps": [
+    {"metric": "Repeat revenue share", "founder": 19.3, "live": 15.4, "divergence_pct": 20.2, "flag": true, "live_source": "my-work/retention-manager/2026-12-02-index.md"},
+    {"metric": "AOV", "founder": 1637, "live": 1673, "divergence_pct": 2.2, "flag": false},
+    {"metric": "CM1 %", "founder": 55, "live": 53.0, "divergence_pct": 3.6, "flag": false},
+    {"metric": "Monthly gross", "founder": 11500000, "live": 11710154, "divergence_pct": 1.8, "flag": false}
+  ],
+  "missing": ["online_store", "meta_ads", "google_ads", "footfall", "landed_cost_by_kiosk", "voice_of_customer"],
+  "running_on_sample_data": false,
+  "cross_teammate_inputs": [
+    {"teammate": "Ops Manager", "file": "my-work/ops-manager/2026-12-02-index.md", "insight": "Gift offer skipped at 9 kiosks; kiosks running it grew AOV 7.7% Oct to Nov vs −1.9% elsewhere."},
+    {"teammate": "Retention Manager", "file": "my-work/retention-manager/2026-12-02-index.md", "insight": "6.3% of customers return and bring 15.4% of revenue, below CLAUDE.md's 19.3%."},
+    {"teammate": "Performance Marketer", "file": "my-work/performance-marketer/2026-12-02-index.md", "insight": "First ad test planned 10 to 16 Dec, ₹24k across 8 kiosks; this week is its baseline."},
+    {"teammate": "Content Lead", "file": "my-work/content-lead/2026-12-02-index.md", "insight": "Counter script counter-01 ships 3 Dec and targets bill size; next week's AOV is its first read."}
+  ]
+}

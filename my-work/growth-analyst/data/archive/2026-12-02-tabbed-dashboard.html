@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All Scents, Growth Dashboard</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1f1c19;--muted:#7a736b;--line:#e8e2da;--accent:#7a4b2a;--alarm:#a23b2a;--alarmbg:#fbefec;--up:#2f6b3f;--down:#a23b2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 20px 60px}
+.hero h1{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0}
+.hero .date{color:var(--muted);font-size:13px;margin-top:2px}
+.hero p{font-size:22px;line-height:1.35;margin:14px 0 24px;max-width:860px}
+.banner{background:#fff4d6;border:1px solid #e8c766;padding:12px 16px;border-radius:8px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+.alarm{background:var(--alarmbg);border:1px solid #e9c2b9;border-left:6px solid var(--alarm)}
+.alarm .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--alarm);font-weight:600}
+.alarm h2{margin:6px 0 8px;font-size:24px}.alarm .do{margin-top:12px;padding-top:12px;border-top:1px solid #e9c2b9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .n{font-size:12px;color:var(--muted)}.kpi .v{font-size:22px;font-weight:600;margin:4px 0}
+.kpi .p{font-size:12px;color:var(--muted)}.up{color:var(--up)}.down{color:var(--down)}
+h3{margin:0 0 12px;font-size:15px}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:12px}
+td.num,th.num{text-align:right}.nc{color:var(--muted);font-style:italic}
+.flag{color:var(--alarm);font-weight:600}ul{margin:0;padding-left:18px}li{margin:6px 0}a{color:var(--accent)}
+svg text{font-size:11px;fill:var(--muted)}
+
+.tabbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+.tabbar button{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;color:var(--ink)}
+.tabbar button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{max-width:1240px}
+.hero h1{font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.ctl label{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.ctl select,.ctl button,#pDetail button{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+.ctl button,#pDetail button{cursor:pointer}
+.scroll{overflow-x:auto}
+table.pl{font-size:13px}table.pl td,table.pl th{white-space:nowrap;padding:7px 8px}
+table.pl th{cursor:pointer;user-select:none}table.pl th.sorted{color:var(--ink)}
+table.pl tbody tr{cursor:pointer}table.pl tbody tr:hover{background:#f6f1ea}
+table.pl tfoot td{font-weight:600;border-top:2px solid var(--ink)}
+table.pl tr.sub td{font-weight:600;background:#faf6f0}table.pl tr.cm2 td{font-weight:700;border-top:2px solid var(--ink)}
+td.kn{font-weight:500;white-space:normal!important;min-width:180px}
+.down{color:var(--down)}.up{color:var(--up)}
+.hint{font-size:12px;color:var(--muted);font-weight:400}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px;margin-bottom:18px}.two .card{margin-bottom:0}
+.good{border-top:4px solid var(--up)}.bad{border-top:4px solid var(--down)}
+table.mini td{padding:7px 4px}
+.tag{display:inline-block;font-size:11.5px;padding:2px 7px;border-radius:999px;background:#f3e6dc;color:var(--accent);margin:1px 0;white-space:nowrap}
+ul.tight{margin:0;padding-left:16px}ul.tight li{margin:2px 0;font-size:13px}
+#iDiag td{vertical-align:top;font-size:13.5px}
+.steps li{margin:9px 0}
+details.legend{margin-top:12px;font-size:13px}details.legend summary{cursor:pointer;color:var(--accent)}
+.flows td{font-size:13.5px;vertical-align:top}
+code{background:#f3e6dc;padding:1px 5px;border-radius:4px}
+@media(max-width:600px){main{padding:16px 12px 40px}.tabbar button{padding:7px 10px;font-size:13px}}
+</style></head><body><main><nav class="tabbar" id="tabbar"></nav><div id="tab-weekly" class="tab">
+<script type="application/json" id="data">{
+  "as_of": "2026-12-02",
+  "week": {"start": "2026-11-25", "end": "2026-12-01"},
+  "brand": "All Scents (by Mink)",
+  "stage": "1Cr-50Cr",
+  "headline": "Gross hit ₹29.4 L, up 7.7% on last week, but about ₹1.98 L of the ₹2.10 L gain came from two kiosks; the other 46 like-for-like kiosks were flat (−0.8%) and bill size slipped 2.8%.",
+  "founder_truth": {
+    "source": "CLAUDE.md S4, S5, S7 (written Dec-26)",
+    "cac": null,
+    "ltv": null,
+    "aov": 1637,
+    "cm1_pct_mis": 55,
+    "breakeven_gross_per_kiosk_month": 204000,
+    "monthly_gross_nov": 11500000,
+    "repeat_customer_pct": 6.7,
+    "repeat_revenue_pct": 19.3,
+    "channel_mix": {"offline": 100, "online": 0}
+  },
+  "live": {
+    "source": "Downloads/Sales Data Official_rows.csv",
+    "revenue_7d": 2940995,
+    "revenue_prior_7d": 2730917,
+    "revenue_4w_avg": 2841958,
+    "lfl_revenue_7d": 2681958,
+    "lfl_revenue_prior_7d": 2704567,
+    "lfl_kiosks": 46,
+    "orders_7d": 1758,
+    "orders_prior_7d": 1586,
+    "orders_4w_avg": 1668,
+    "aov": 1673,
+    "aov_prior": 1722,
+    "aov_4w_avg": 1704,
+    "bottles_per_bill": 2.20,
+    "bottles_per_bill_prior": 2.25,
+    "new_customers": 1461,
+    "new_customers_prior": 1335,
+    "repeat_bill_share_pct": 11.6,
+    "repeat_bill_share_prior_pct": 9.1,
+    "kiosks_at_breakeven_pace": 30,
+    "kiosks_active": 50,
+    "kiosks_at_breakeven_pace_prior": 25,
+    "kiosks_active_prior": 48,
+    "breakeven_weekly": 47077,
+    "zero_value_bills": 74,
+    "zero_value_bills_prior": 59,
+    "cm1_blended_pct": 53.0,
+    "ad_spend_7d": 0,
+    "computed_cac": null,
+    "blended_roas": null,
+    "brand_mix_pct": {"Fraganote": 42.2, "Bla Bli Blu": 37.7, "IKYK": 6.8, "Oud Legacy": 6.4, "La' French": 4.6},
+    "brand_mix_prior_pct": {"Fraganote": 38.3, "Bla Bli Blu": 39.4, "IKYK": 8.0, "Oud Legacy": 8.7, "La' French": 3.9},
+    "per_channel": [
+      {"channel": "Mall kiosks (offline)", "revenue": 2940995, "orders": 1758, "spend": 0, "roas": null},
+      {"channel": "Online store", "revenue": null, "orders": null, "spend": null, "roas": null, "id": "online_store"},
+      {"channel": "Meta ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "meta_ads"},
+      {"channel": "Google ads", "revenue": null, "orders": null, "spend": 0, "roas": null, "id": "google_ads"}
+    ],
+    "trend_4w": [
+      {"week_start": "2026-10-28", "revenue": 2598673, "orders": 1620, "aov": 1604, "kiosks_at_breakeven": 24},
+      {"week_start": "2026-11-04", "revenue": 3171275, "orders": 1816, "aov": 1746, "kiosks_at_breakeven": 33},
+      {"week_start": "2026-11-11", "revenue": 2866967, "orders": 1650, "aov": 1738, "kiosks_at_breakeven": 28},
+      {"week_start": "2026-11-18", "revenue": 2730917, "orders": 1586, "aov": 1722, "kiosks_at_breakeven": 25},
+      {"week_start": "2026-11-25", "revenue": 2940995, "orders": 1758, "aov": 1673, "kiosks_at_breakeven": 30}
+    ]
+  },
+  "alarm": {
+    "metric": "Bills (paid orders)",
+    "this_week": 1758,
+    "prior_week": 1586,
+    "delta_pct": 10.8,
+    "driver": "About 110 of 172 extra bills came from Pink Square Mall Jaipur (10 to 73 bills) and RR Mall Surat (48 bills keyed between 11 am and 5:35 pm on 26 Nov, likely late entry). Like-for-like gross across 46 kiosks fell 0.8%; AOV fell 2.8% and bottles per bill 2.25 to 2.20.",
+    "recommended_action": "Kabir sends ops-manager/templates/gift-offer-counter-line.md today to the 9 kiosks that gave zero gifts on ₹2,000+ bills in Nov; area managers check one bill per kiosk by Friday.",
+    "expected_outcome": "Average bill at those 9 kiosks up 5 to 8% by the 15 Dec brief."
+  },
+  "gaps": [
+    {"metric": "Repeat revenue share", "founder": 19.3, "live": 15.4, "divergence_pct": 20.2, "flag": true, "live_source": "my-work/retention-manager/2026-12-02-index.md"},
+    {"metric": "AOV", "founder": 1637, "live": 1673, "divergence_pct": 2.2, "flag": false},
+    {"metric": "CM1 %", "founder": 55, "live": 53.0, "divergence_pct": 3.6, "flag": false},
+    {"metric": "Monthly gross", "founder": 11500000, "live": 11710154, "divergence_pct": 1.8, "flag": false}
+  ],
+  "missing": ["online_store", "meta_ads", "google_ads", "footfall", "landed_cost_by_kiosk", "voice_of_customer"],
+  "running_on_sample_data": false,
+  "cross_teammate_inputs": [
+    {"teammate": "Ops Manager", "file": "my-work/ops-manager/2026-12-02-index.md", "insight": "Gift offer skipped at 9 kiosks; kiosks running it grew AOV 7.7% Oct to Nov vs −1.9% elsewhere."},
+    {"teammate": "Retention Manager", "file": "my-work/retention-manager/2026-12-02-index.md", "insight": "6.3% of customers return and bring 15.4% of revenue, below CLAUDE.md's 19.3%."},
+    {"teammate": "Performance Marketer", "file": "my-work/performance-marketer/2026-12-02-index.md", "insight": "First ad test planned 10 to 16 Dec, ₹24k across 8 kiosks; this week is its baseline."},
+    {"teammate": "Content Lead", "file": "my-work/content-lead/2026-12-02-index.md", "insight": "Counter script counter-01 ships 3 Dec and targets bill size; next week's AOV is its first read."}
+  ]
+}
+</script>
+<section class="hero"><div id="banner"></div><h1 id="brand"></h1><div class="date" id="date"></div><p id="headline"></p></section>
+<section class="card alarm" id="alarm"></section>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h3 id="trendTitle"></h3><div id="trend"></div></section>
+<section class="card"><h3>Per channel</h3><table id="channels"></table></section>
+<section class="card"><h3>From the team</h3><ul id="cites"></ul></section>
+<section class="card"><h3>Gaps: founder figure vs live data</h3><table id="gaps"></table></section>
+</div><!--TABS-->
+<div id="tab-pnl" class="tab" hidden>
+<section class="hero"><h1>Kiosk P&amp;L</h1><div class="date">Monthly, kiosk by kiosk · Source: TheMink_MIS_02122026.xlsx, Stores Data sheet · MIS rule: net = gross ÷ 1.18, CM1 = rate × net</div></section>
+<section class="card ctl">
+<label>Month <select id="pMonth"></select></label>
+<label>CM1 rate <select id="pRate"><option value="0.55">55% (MIS flat rate)</option><option value="0.53">53% (true brand blend)</option></select></label>
+<label>Show <select id="pBrand"><option value="as">All Scents kiosks</option><option value="all">All Mink kiosks</option></select></label>
+<button id="pCsv" type="button">Download CSV</button>
+</section>
+<section class="kpis" id="pKpis"></section>
+<section class="card"><h3>Every kiosk, selected month <span class="hint">Click a column to sort. Click a kiosk for its month-by-month statement.</span></h3>
+<div class="scroll"><table id="pTable" class="pl"></table></div></section>
+<section class="card" id="pDetail" hidden></section>
+</div>
+
+<div id="tab-ins" class="tab" hidden>
+<section class="hero"><h1>Kiosk insights</h1><div class="date">Window: Sep to Nov 2026 (3-month average CM2 at 55%). P&amp;L from the MIS; counter behaviour from the POS export (Sales Data Official_rows.csv).</div>
+<p id="iHead"></p></section>
+<section class="two">
+<div class="card good"><h3>What is working</h3><div id="iWork"></div></div>
+<div class="card bad"><h3>What is not working</h3><div id="iNot"></div></div>
+</section>
+<section class="card"><h3>Profitable vs loss-making kiosks: what actually differs</h3><p class="hint">Medians for the two groups. Rent and sales separate them. Counter behaviour barely does.</p><div class="scroll"><table id="iCmp"></table></div><p id="iCmpNote" class="note"></p></section>
+<section class="card"><h3>Loss-making kiosks: likely reasons and the fix</h3><p class="hint">Reasons are flagged by rules on the data (thresholds in the last column of the legend). Confirm with the area manager before acting.</p><div class="scroll"><table id="iDiag"></table></div>
+<details class="legend"><summary>How reasons are flagged</summary><ul>
+<li><b>Rent too high:</b> rent is 40% or more of gross. Healthy kiosks run at about 20 to 25%.</li>
+<li><b>Still ramping:</b> open 4 months or less.</li>
+<li><b>Low traffic:</b> under 4 bills a day across the days it was open.</li>
+<li><b>Gift offer skipped:</b> under 20% of ₹2,000+ bills got the free 100ml.</li>
+<li><b>Bills keyed late:</b> sales logged on under 60% of open days, so bills are being batched.</li>
+<li><b>Low-margin mix:</b> Bla Bli Blu (50% margin) is 40% or more of sales.</li>
+<li><b>Free-bottle leak:</b> free bottles are 20% or more of paid bottles.</li>
+<li><b>Staff cost high:</b> staff is 30% or more of gross.</li></ul></details></section>
+<section class="two">
+<div class="card"><h3>Is competition hurting CM2?</h3><div id="iComp"></div></div>
+<div class="card"><h3>By region</h3><div class="scroll"><table id="iReg"></table></div><p id="iRegNote" class="note"></p></div>
+</section>
+<section class="card"><h3>Data you can't trust yet</h3><div id="iData"></div></section>
+</div>
+
+<div id="tab-rep" class="tab" hidden>
+<section class="hero"><h1>Repeat customers, WhatsApp and email</h1><div class="date">Sources: Retention Manager (my-work/retention-manager/2026-12-02-index.md), POS export, CLAUDE.md S5</div>
+<p>Only 6.3% of customers ever come back, yet they spend more (₹1,731 vs ₹1,568) and 91% return to the same kiosk. The repeat engine is local: the kiosk, the staff member, a reason to come back and try.</p></section>
+<section class="kpis">
+<div class="kpi"><div class="n">Customers who return</div><div class="v">6.3%</div><div class="p">Target 12% in 12 months</div></div>
+<div class="kpi"><div class="n">Their share of revenue</div><div class="v">15.4%</div><div class="p">CLAUDE.md says 19.3%</div></div>
+<div class="kpi"><div class="n">Return within 14 days</div><div class="v">25%</div><div class="p">Median gap 47 days</div></div>
+<div class="kpi"><div class="n">Same kiosk on return</div><div class="v">91%</div><div class="p">Sign messages from the kiosk</div></div>
+<div class="kpi"><div class="n">Opted in today</div><div class="v">0</div><div class="p">Counter card step 3 fixes this</div></div>
+</section>
+<section class="card"><h3>How to double down on repeat customers</h3><ol class="steps">
+<li><b>Capture consent on every bill.</b> Counter card step 3. Wording must name the purpose: <i>"Reply YES and we'll WhatsApp you about new scents and offers at this kiosk."</i> (DPDP Act 2023: consent covers only the purpose you stated.)</li>
+<li><b>Fix identity.</b> Stop staff typing their own or dummy numbers (16.4% of bills today). Without a clean phone, a returning customer looks new.</li>
+<li><b>Tag the staff member on the bill.</b> Customers return for the person. A staff code lets the message come from "Rahul at Lake Shore", and lets you pay a small incentive per returning customer.</li>
+<li><b>Give a reason to come back that isn't a discount:</b> new arrivals to try, a scent they haven't tried yet, refills of what they bought, a gift moment. Offers are a thank-you to regulars, not the headline.</li>
+<li><b>Reward the second visit, not the first.</b> The biggest drop is first visit to second. A small "second visit" gift (a 10ml sample of a scent they haven't tried) is cheaper than any discount and fits try-first.</li>
+<li><b>Run a simple regulars list per kiosk.</b> Spend ₹3,000+ in 180 days = regular (~1,255 people today). Staff greet them by name and get first look at new arrivals.</li>
+</ol></section>
+<section class="card"><h3>WhatsApp flows to switch on, in order</h3><div class="scroll"><table class="flows"><tr><th>When</th><th>Message</th><th>Goal</th><th>Type</th></tr>
+<tr><td>Within 10 minutes of the bill</td><td>Bill + "Reply YES for new scents and offers at {kiosk}"</td><td>Opt-in</td><td>Utility (~₹0.12 to 0.15)</td></tr>
+<tr><td>Day 3</td><td>"How is {scent} settling on you?" + Google review link</td><td>Reviews, feedback</td><td>Marketing</td></tr>
+<tr><td>Day 21</td><td>"There were a few you didn't get to try. Come by {kiosk} this weekend."</td><td>First to second visit</td><td>Marketing</td></tr>
+<tr><td>New stock lands</td><td>"3 new scents just came in at {mall}. Try them on your wrist."</td><td>Visit</td><td>Marketing</td></tr>
+<tr><td>Day 50 (50ml) / day 80 (100ml)</td><td>"Running low on {scent}? Reply and we'll keep one aside, or send it home."</td><td>Reorder, home delivery</td><td>Marketing</td></tr>
+<tr><td>Valentine's, Rakhi, Diwali, birthday</td><td>Gift sets, "smell it before you gift it"</td><td>Gifting</td><td>Marketing</td></tr>
+<tr><td>Day 60 with no visit, regulars only</td><td>New arrivals, same staff member, no discount</td><td>Win-back</td><td>Marketing</td></tr>
+</table></div>
+<p class="note">Rules: no more than 4 marketing messages a month per person; stop after "STOP"; never the same week as another campaign to the same person. Templates already drafted in my-work/retention-manager/whatsapp/.</p></section>
+<section class="two">
+<div class="card"><h3>Which WhatsApp tool</h3>
+<p>You need a WhatsApp Business API provider (a "BSP"), not the free WhatsApp Business app. The app can't automate bill messages, can't send to thousands, and risks the number being blocked.</p>
+<div class="scroll"><table><tr><th>Option</th><th>What it costs</th><th>Fit</th></tr>
+<tr><td><b>AiSensy</b></td><td>Plans from ₹1,500/month; marketing about ₹1.09/msg, utility about ₹0.145/msg (vendor's own rates)</td><td>Simple, India-first, good for broadcasts and opt-in tracking</td></tr>
+<tr><td><b>WATI</b></td><td>Marketing about ₹0.86/msg on its India page, plus a platform plan</td><td>Stronger automation and shared team inbox</td></tr>
+<tr><td><b>Interakt, Gallabox, MSG91</b></td><td>Similar model; get a current rate card</td><td>Compare on POS integration</td></tr>
+<tr><td>Meta base rate (India)</td><td>Marketing about ₹0.86, utility about ₹0.115 per message from 1 Jan 2026</td><td>Every provider adds a markup on this</td></tr>
+</table></div>
+<p><b>The deciding question is not price, it's your POS.</b> Pick the provider that can receive a "bill closed" event from your billing software (webhook or API) so the bill message fires by itself. Ask your POS vendor which WhatsApp providers they already connect to.</p>
+<p><b>Budget:</b> ~6,300 bill messages a month at utility rate ≈ ₹1,000. 10,000 marketing messages ≈ ₹9,000 to ₹11,000. Plus the plan. Under ₹15k a month at today's scale.</p>
+<p class="note">Rates from vendor pages checked 3 Dec 2026; they disagree and change. Confirm GST and markups before you sign.</p></div>
+<div class="card"><h3>Email: later, not now</h3>
+<p>The POS has no email field and your customer lives on WhatsApp. Email would cost staff time at the counter for a channel few of them open.</p>
+<ul><li><b>Now:</b> skip it. Put all effort into WhatsApp opt-ins.</li>
+<li><b>When it's worth it:</b> once you sell online or run corporate gifting (B2B buyers do read email).</li>
+<li><b>How:</b> collect email only when a customer asks for an e-bill. Use a low-cost tool such as Brevo or Zoho Campaigns. The three email templates are already drafted in my-work/retention-manager/email/.</li></ul>
+<h3 style="margin-top:16px">What to measure monthly</h3>
+<ul><li>Opt-in rate per kiosk (target 30% of bills)</li><li>Repeat bill share, clean phones only (9.3% → 12%)</li><li>Revenue from customers who got a message in the last 30 days</li><li>Opt-outs per 1,000 messages (keep under 10)</li></ul></div>
+</section>
+</div>
+
+<div id="tab-del" class="tab" hidden>
+<section class="hero"><h1>Hyperlocal home delivery</h1><div class="date">A plan, not live data. Pilot before rolling out.</div>
+<p>Home delivery fits the try-first idea only one way: for scents the customer has already tried. Reorders, "keep one aside", and gifts of a scent they wore at the kiosk. It should never replace the first visit.</p></section>
+<section class="two">
+<div class="card"><h3>How it works</h3><ol class="steps">
+<li><b>Order comes in on WhatsApp:</b> a reply to the day-50/80 reorder message, or a customer messages the kiosk.</li>
+<li><b>Payment first:</b> staff send a UPI payment link and bill it in the POS with a <code>DLV</code> tag.</li>
+<li><b>Pack at the kiosk:</b> sealed box, bill inside, a small sample of one new scent (the reason to visit next time).</li>
+<li><b>Book a rider on demand:</b> Porter, Borzo, Rapido parcel, Shadowfax or Shiprocket Quick. Same-day, typically within 5 to 8 km of the mall.</li>
+<li><b>Track and confirm:</b> share the tracking link on WhatsApp; follow up the next day.</li></ol></div>
+<div class="card"><h3>Does it pay?</h3><div class="scroll"><table><tr><th>Per delivered order</th><th class="num">₹</th></tr>
+<tr><td>Average bill (repeat customer)</td><td class="num">1,731</td></tr>
+<tr><td>Net of GST (÷ 1.18)</td><td class="num">1,467</td></tr>
+<tr><td>CM1 at 53%</td><td class="num">778</td></tr>
+<tr><td>Rider, assumed (check local rates)</td><td class="num">−80</td></tr>
+<tr><td>Packaging and sample</td><td class="num">−40</td></tr>
+<tr><td><b>Contribution per order</b></td><td class="num"><b>~658</b></td></tr></table></div>
+<p>Rent and staff are already paid, so this is almost all extra. 10 orders a day across the pilot kiosks ≈ ₹2 L a month of contribution. Rule of thumb: free delivery at ₹2,000+, ₹49 below that.</p></div>
+</section>
+<section class="two">
+<div class="card"><h3>Pilot: 3 kiosks, 4 weeks</h3><ul>
+<li><b>Where:</b> Lake Shore Thane, JHV Varanasi, Pacific Jasola. Highest CM2, steady stock, enough past customers nearby.</li>
+<li><b>Who:</b> opted-in customers only, plus anyone who messages the kiosk.</li>
+<li><b>Success:</b> 3+ orders a day per kiosk, under 2% damaged or returned, delivery cost under 6% of bill.</li>
+<li><b>Then:</b> roll out to every kiosk with 15+ opted-in regulars nearby.</li></ul></div>
+<div class="card"><h3>Before the first delivery</h3><ul>
+<li><b>Perfume is flammable.</b> Road hyperlocal is generally fine, but confirm each partner's dangerous-goods policy in writing.</li>
+<li><b>Stock:</b> deliver from kiosk stock only if it doesn't leave the counter short; else from Chattarpur warehouse for NCR.</li>
+<li><b>Brand rules:</b> check with Fraganote and Bla Bli Blu that home delivery doesn't break their channel terms or online-price parity.</li>
+<li><b>Returns:</b> damaged or leaking only, photo on delivery.</li>
+<li><b>Mall lease:</b> some leases restrict selling outside the unit. Check before advertising it.</li></ul>
+<p class="note">Provider names from vendor and trade pages, checked 3 Dec 2026. Coverage varies by city; Tier-2 cities may have only one or two options.</p></div>
+</section>
+</div>
+<!--/TABS-->
+</main><script type="application/json" id="pnl">{"months":["May-25","Jun-25","Jul-25","Aug-25","Sep-25","Oct-25","Nov-25","Dec-25","Jan-26","Feb-26","Mar-26","Apr-26","May-26","Jun-26","Jul-26","Aug-26","Sep-26","Oct-26","Nov-26"],"stores":[{"name":"JHV Mall, Varanasi","brand":"All Scents","open":"2025-05-01","comp":null,"m":{"May-25":[202105,60000,45000,1000,2000,500],"Jun-25":[210000,60000,45000,1000,2000,500],"Jul-25":[275050,60000,45000,1000,2000,500],"Aug-25":[302200,60000,45000,1000,2000,500],"Sep-25":[290345,60000,45000,1000,2000,500],"Oct-25":[370650,60000,45000,1000,2000,500],"Nov-25":[353840,60000,45000,1000,2000,500],"Dec-25":[400100,60000,45000,1000,2000,500],"Jan-26":[326851,60000,45000,1000,2000,500],"Feb-26":[264846,60000,45000,1000,2000,500],"Mar-26":[319800,60000,37484,1000,2000,500],"Apr-26":[293300,60000,42633,1000,2000,500],"May-26":[385400,60000,42633,1000,2000,500],"Jun-26":[304609,60000,42633,1000,2000,500],"Jul-26":[325025,60000,42633,1000,2000,500],"Aug-26":[382569,60000,42633,1000,2000,500],"Sep-26":[290345,60000,42633,1000,2000,500],"Oct-26":[332480,60000,28561,1000,2000,500],"Nov-26":[382017,60000,28561,1000,2000,500]},"pos":{"bills":531,"gross":1031325,"days":90,"bpd":5.9,"aov":1942,"bpb":1.67,"disc":42.8,"oud":4.9,"bbb":18.7,"fra":36.0,"zero_pct":8.7,"unpaid_free":22,"gift":24.0,"phone":80,"rep":21.5}},{"name":"The Opulent Mall, Ghaziabad","brand":"All Scents","open":"2025-05-19","comp":null,"m":{"May-25":[90559,45000,20000,1000,2000,500],"Jun-25":[126295,45000,20000,1000,2000,500],"Jul-25":[136177,45000,20000,1000,2000,500],"Aug-25":[142127,45000,20000,1000,2000,500],"Sep-25":[202870,45000,34000,1000,2000,500],"Oct-25":[172757,45000,34000,1000,2000,500],"Nov-25":[203088,45000,34000,1000,2000,500],"Dec-25":[174049,45000,34000,1000,2000,500],"Jan-26":[192390,45000,34000,1000,2000,500],"Feb-26":[185100,45000,34000,1000,2000,500],"Mar-26":[237700,45000,34000,1000,2000,500],"Apr-26":[212935,45000,35530,1000,2000,500],"May-26":[199865,45000,15224,1000,2000,500],"Jun-26":[207610,45000,15224,1000,2000,500],"Jul-26":[210850,45000,31932,1000,2000,500],"Aug-26":[251020,47250,32489,1000,2000,500],"Sep-26":[202970,47250,15224,1000,2000,500],"Oct-26":[223900,47250,28207,1000,2000,500],"Nov-26":[155200,47250,28207,1000,2000,500]},"pos":{"bills":288,"gross":626920,"days":40,"bpd":7.2,"aov":2177,"bpb":2.39,"disc":49.5,"oud":2.0,"bbb":19.5,"fra":44.9,"zero_pct":5.2,"unpaid_free":36,"gift":0.0,"phone":96,"rep":2.5}},{"name":"Surya Treasure Island Mall, Bhilai","brand":"All Scents","open":"2025-06-15","comp":null,"m":{"Jun-25":[114444,40000,40000,1000,2000,500],"Jul-25":[181072,40000,40000,1000,2000,500],"Aug-25":[194656,40000,40000,1000,2000,500],"Sep-25":[239930,40000,40000,1000,2000,500],"Oct-25":[210286,40000,40000,1000,2000,500],"Nov-25":[217079,40000,40000,1000,2000,500],"Dec-25":[239225,40000,40000,1000,2000,500],"Jan-26":[243200,40000,40000,1000,2000,500],"Feb-26":[180860,40000,40000,1000,2000,500],"Mar-26":[203080,40000,40000,1000,2000,500],"Apr-26":[266625,40000,41973,1000,2000,500],"May-26":[243056,40000,45714,1000,2000,500],"Jun-26":[249790,40000,40612,1000,2000,500],"Jul-26":[317650,40000,40612,1000,2000,500],"Aug-26":[286780,40000,40612,1000,2000,500],"Sep-26":[239930,40000,40612,1000,2000,500],"Oct-26":[242885,40000,40612,1000,2000,500],"Nov-26":[282169,40000,40612,1000,2000,500]},"pos":{"bills":493,"gross":765434,"days":77,"bpd":6.4,"aov":1553,"bpb":1.4,"disc":43.1,"oud":1.7,"bbb":27.3,"fra":33.2,"zero_pct":17.5,"unpaid_free":72,"gift":32.0,"phone":96,"rep":23.8}},{"name":"G Square - Solan","brand":"All Scents","open":"2025-08-30","comp":null,"m":{"Sep-25":[127305,30000,18000,1000,1000,500],"Oct-25":[155900,30000,18000,1000,1000,500],"Nov-25":[160944,30000,18000,1000,2000,500],"Dec-25":[162370,30000,18000,1000,2000,500],"Jan-26":[136825,30000,18000,1000,2000,500],"Feb-26":[121719,30000,18000,1000,2000,500],"Mar-26":[156934,30000,14500,1000,2000,500],"Apr-26":[146280,30000,14714,1000,2000,500],"May-26":[114363,30000,14714,1000,2000,500],"Jun-26":[97103,30000,14714,1000,2000,500],"Jul-26":[115200,30000,14714,1000,2000,500],"Aug-26":[133090,30000,14714,1000,2000,500],"Sep-26":[126905,30000,14714,1000,2000,500],"Oct-26":[156635,30000,14714,1000,2000,500],"Nov-26":[120775,30000,14714,1000,2000,500]},"pos":{"bills":766,"gross":587220,"days":88,"bpd":8.7,"aov":767,"bpb":0.47,"disc":53.3,"oud":2.3,"bbb":21.2,"fra":21.9,"zero_pct":11.1,"unpaid_free":36,"gift":11.0,"phone":62,"rep":21.3}},{"name":"Acropolis Mall","brand":"All Scents","open":"2025-11-09","comp":"Ajmal","m":{"Nov-25":[156205,90000,33000,1000,1000,500],"Dec-25":[269366,90000,33000,1000,2000,500],"Jan-26":[193240,90000,33000,1000,2000,500],"Feb-26":[196865,90000,33000,1000,2000,500],"Mar-26":[246974,90000,39000,1000,2000,500],"Apr-26":[210893,90000,53671,1000,2000,500],"May-26":[255941,90000,44673,1000,2000,500],"Jun-26":[218331,90000,33337,1000,2000,500],"Jul-26":[188778,90000,45714,1000,2000,500],"Aug-26":[222925,90000,39582,1000,2000,500],"Sep-26":[187825,90000,44694,1000,2000,500],"Oct-26":[204400,90000,44694,1000,2000,500],"Nov-26":[18150,90000,44694,1000,2000,500]},"pos":{"bills":286,"gross":411475,"days":64,"bpd":4.5,"aov":1439,"bpb":1.18,"disc":40.6,"oud":0.7,"bbb":23.4,"fra":35.4,"zero_pct":5.9,"unpaid_free":20,"gift":0.0,"phone":89,"rep":19.2}},{"name":"Avani Riverside Mall","brand":"All Scents","open":"2025-11-05","comp":"Ajmal","m":{"Nov-25":[108298,35000,28000,1000,2000,500],"Dec-25":[110508,35000,28000,1000,2000,500],"Jan-26":[145547,35000,28000,1000,2000,500],"Feb-26":[133045,35000,28000,1000,2000,500],"Mar-26":[181926,35000,32000,1000,2000,500],"Apr-26":[164378,35000,32490,1000,2000,500],"May-26":[159392,35000,32490,1000,2000,500],"Jun-26":[116912,35000,23076,1000,2000,500],"Jul-26":[157068,35000,35531,1000,2000,500],"Aug-26":[167757,35000,35531,1000,2000,500],"Sep-26":[174547,35000,35531,1000,2000,500],"Oct-26":[195600,35000,35531,1000,2000,500],"Nov-26":[152050,35000,35531,1000,2000,500]},"pos":{"bills":341,"gross":530222,"days":89,"bpd":3.8,"aov":1555,"bpb":1.47,"disc":40.9,"oud":2.6,"bbb":20.7,"fra":41.8,"zero_pct":7.2,"unpaid_free":36,"gift":0.0,"phone":86,"rep":17.0}},{"name":"The Capital Mall","brand":"All Scents","open":"2025-12-05","comp":null,"m":{"Dec-25":[121235,40000,34000,1000,2000,500],"Jan-26":[105078,40000,34000,1000,2000,500],"Feb-26":[153625,40000,34000,1000,2000,500],"Mar-26":[158120,40000,28920,1000,2000,500],"Apr-26":[142170,40000,38062,1000,2000,500],"May-26":[170555,40000,30472,1000,2000,500],"Jun-26":[131695,40000,22139,1000,2000,500],"Jul-26":[77700,40000,28311,1000,2000,500],"Aug-26":[71450,40000,10928,1000,2000,500],"Sep-26":[105010,40000,21367,1000,2000,500],"Oct-26":[121115,40000,39053,1000,2000,500],"Nov-26":[172689,40000,39053,1000,2000,500]},"pos":{"bills":363,"gross":401315,"days":43,"bpd":8.4,"aov":1106,"bpb":1.05,"disc":34.8,"oud":1.1,"bbb":39.6,"fra":34.9,"zero_pct":0.8,"unpaid_free":0,"gift":6.0,"phone":90,"rep":2.1}},{"name":"Logix Mall Noida","brand":"All Scents","open":"2025-12-22","comp":"MYOP, Ajmal","m":{"Dec-25":[80374,20000,14516,322,645,161],"Jan-26":[263708,110000,45000,1000,2000,500],"Feb-26":[203668,110000,45000,1000,2000,500],"Mar-26":[225800,110000,50000,1000,2000,500],"Apr-26":[256173,110000,32663,1000,2000,500],"May-26":[292085,110000,53837,1000,2000,500],"Jun-26":[239390,110000,39623,1000,2000,500],"Jul-26":[316349,110000,44694,1000,2000,500],"Aug-26":[357732,110000,42206,1000,2000,500],"Sep-26":[252980,110000,44694,1000,2000,500],"Oct-26":[248804,110000,44694,1000,2000,500],"Nov-26":[255500,110000,44694,1000,2000,500]},"pos":{"bills":483,"gross":760484,"days":73,"bpd":6.6,"aov":1575,"bpb":1.33,"disc":41.8,"oud":4.9,"bbb":20.5,"fra":32.5,"zero_pct":10.0,"unpaid_free":46,"gift":17.0,"phone":94,"rep":13.1}},{"name":"Mani Square Mall","brand":"All Scents","open":"2025-12-21","comp":null,"m":{"Dec-25":[92243,29981,15120,354,709,177],"Jan-26":[204333,120000,38000,1000,2000,500],"Feb-26":[291092,120000,38000,1000,2000,500],"Mar-26":[318397,120000,36839,1000,2000,500],"Apr-26":[308842,120000,38571,1000,2000,500],"May-26":[386258,120000,38571,1000,2000,500],"Jun-26":[342103,120000,35000,1000,2000,500],"Jul-26":[331964,120000,18935,1000,2000,500],"Aug-26":[369166,120000,34530,1000,2000,500],"Sep-26":[260022,120000,34530,1000,2000,500],"Oct-26":[305363,120000,34530,1000,2000,500],"Nov-26":[281546,120000,34530,1000,2000,500]},"pos":{"bills":340,"gross":852431,"days":89,"bpd":3.8,"aov":2507,"bpb":2.67,"disc":46.5,"oud":3.0,"bbb":23.1,"fra":37.5,"zero_pct":3.9,"unpaid_free":35,"gift":0.0,"phone":95,"rep":13.6}},{"name":"MGF Mall Gurgaon","brand":"All Scents","open":"2025-12-26","comp":null,"m":{"Dec-25":[54300,5000,5000,193,387,96],"Jan-26":[251704,50000,40000,1000,2000,500],"Feb-26":[214200,50000,40000,1000,2000,500],"Mar-26":[207080,50000,52500,1000,2000,500],"Apr-26":[220513,50000,52443,1000,2000,500],"May-26":[276607,50000,53306,1000,2000,500],"Jun-26":[236470,50000,53306,1000,2000,500],"Jul-26":[245905,50000,53306,1000,2000,500],"Aug-26":[254115,50000,41130,1000,2000,500],"Sep-26":[278420,50000,49796,1000,2000,500],"Oct-26":[287380,50000,40408,1000,2000,500],"Nov-26":[222325,50000,40408,1000,2000,500]},"pos":{"bills":427,"gross":805938,"days":72,"bpd":5.9,"aov":1887,"bpb":1.5,"disc":42.5,"oud":7.1,"bbb":21.3,"fra":32.5,"zero_pct":11.5,"unpaid_free":56,"gift":10.0,"phone":89,"rep":8.2}},{"name":"Lake Shore Mall - Thane","brand":"All Scents","open":"2025-12-02","comp":"Ajmal","m":{"Dec-25":[360920,90000,43000,1000,2000,500],"Jan-26":[277219,90000,43000,1000,2000,500],"Feb-26":[266742,90000,43000,1000,2000,500],"Mar-26":[312963,90000,41193,1000,2000,500],"Apr-26":[266575,90000,47714,1000,2000,500],"May-26":[382405,90000,47714,1000,2000,500],"Jun-26":[499110,90000,47714,1000,2000,500],"Jul-26":[409964,90000,47714,1000,2000,500],"Aug-26":[571316,90000,47714,1000,2000,500],"Sep-26":[434851,90000,47714,1000,2000,500],"Oct-26":[466279,90000,47714,1000,2000,500],"Nov-26":[595937,90000,47714,1000,2000,500]},"pos":{"bills":885,"gross":1504193,"days":91,"bpd":9.7,"aov":1700,"bpb":1.73,"disc":45.2,"oud":2.5,"bbb":34.6,"fra":36.7,"zero_pct":6.3,"unpaid_free":44,"gift":31.0,"phone":93,"rep":7.3}},{"name":"Pacific D21 Mall","brand":"All Scents","open":"2026-01-29","comp":null,"m":{"Feb-26":[241557,65000,45000,1000,2000,500],"Mar-26":[232140,65000,42500,1000,2000,500],"Apr-26":[242475,65000,43143,1000,2000,500],"May-26":[261510,65000,43143,1000,2000,500],"Jun-26":[267879,65000,29536,1000,2000,500],"Jul-26":[301048,65000,45673,1000,2000,500],"Aug-26":[334973,65000,45673,1000,2000,500],"Sep-26":[217863,65000,45673,1000,2000,500],"Oct-26":[249074,65000,45673,1000,2000,500],"Nov-26":[263015,65000,45673,1000,2000,500]},"pos":{"bills":519,"gross":779447,"days":61,"bpd":8.5,"aov":1502,"bpb":1.61,"disc":43.7,"oud":6.4,"bbb":44.0,"fra":19.9,"zero_pct":13.5,"unpaid_free":97,"gift":11.0,"phone":95,"rep":9.7}},{"name":"The Mall of Faridabad","brand":"All Scents","open":"2026-01-18","comp":null,"m":{"Jan-26":[369900,35000,15000,1000,1000,500],"Feb-26":[468433,100000,45000,1000,2000,500],"Mar-26":[411610,100000,38500,1000,2000,500],"Apr-26":[483410,100000,39103,1000,2000,500],"May-26":[485578,100000,39103,1000,2000,500],"Jun-26":[433988,100000,31176,1000,2000,500],"Jul-26":[413854,100000,37968,1000,2000,500],"Aug-26":[606342,100000,37968,1000,2000,500],"Sep-26":[439050,100000,45755,1000,2000,500],"Oct-26":[403113,100000,40132,1000,2000,500],"Nov-26":[424271,100000,40132,1000,2000,500]},"pos":{"bills":941,"gross":1359128,"days":79,"bpd":11.9,"aov":1444,"bpb":1.3,"disc":40.0,"oud":3.9,"bbb":27.2,"fra":34.9,"zero_pct":3.5,"unpaid_free":42,"gift":1.0,"phone":82,"rep":12.0}},{"name":"V3S Mall Nirman Vihar","brand":"All Scents","open":"2026-01-11","comp":null,"m":{"Jan-26":[250500,50000,18000,677,1354,338],"Feb-26":[228995,90000,28000,1000,2000,500],"Mar-26":[325224,90000,46000,1000,2000,500],"Apr-26":[296524,90000,46694,1000,2000,500],"May-26":[341504,90000,45515,1000,2000,500],"Jun-26":[343039,90000,28429,1000,2000,500],"Jul-26":[375775,90000,28429,1000,2000,500],"Aug-26":[408239,90000,37744,1000,2000,500],"Sep-26":[351117,90000,20306,1000,2000,500],"Oct-26":[298998,90000,20306,1000,2000,500],"Nov-26":[322650,90000,20306,1000,2000,500]},"pos":{"bills":708,"gross":988966,"days":78,"bpd":9.1,"aov":1397,"bpb":1.35,"disc":41.8,"oud":2.9,"bbb":34.8,"fra":25.1,"zero_pct":7.6,"unpaid_free":54,"gift":12.0,"phone":97,"rep":14.3}},{"name":"Pacific Mall Jasola","brand":"All Scents","open":"2026-02-02","comp":null,"m":{"Feb-26":[320354,55714,25645,928,1857,464],"Mar-26":[428135,60000,47000,1000,2000,500],"Apr-26":[401650,60000,47715,1000,2000,500],"May-26":[401513,60000,47715,1000,2000,500],"Jun-26":[388835,60000,47072,1000,2000,500],"Jul-26":[453481,70000,47715,1000,2000,500],"Aug-26":[457030,70000,47715,1000,2000,500],"Sep-26":[370797,70000,47715,1000,2000,500],"Oct-26":[359864,70000,41494,1000,2000,500],"Nov-26":[383460,70000,41494,1000,2000,500]},"pos":{"bills":648,"gross":1155731,"days":72,"bpd":9.0,"aov":1784,"bpb":1.73,"disc":44.8,"oud":8.2,"bbb":29.4,"fra":28.3,"zero_pct":6.9,"unpaid_free":68,"gift":4.0,"phone":85,"rep":9.8}},{"name":"Pacific Mall Faridabad","brand":"All Scents","open":"2026-03-28","comp":null,"m":{"Apr-26":[199824,60000,37561,1000,2000,500],"May-26":[296500,60000,39592,1000,2000,500],"Jun-26":[257674,60000,39592,1000,2000,500],"Jul-26":[241350,60000,13686,1000,2000,500],"Aug-26":[270650,60000,41701,1000,2000,500],"Sep-26":[216942,60000,37572,1000,2000,500],"Oct-26":[236630,60000,37572,1000,2000,500],"Nov-26":[210885,60000,37572,1000,2000,500]},"pos":{"bills":421,"gross":674007,"days":90,"bpd":4.7,"aov":1601,"bpb":1.3,"disc":40.9,"oud":3.5,"bbb":20.5,"fra":39.2,"zero_pct":5.1,"unpaid_free":15,"gift":10.0,"phone":86,"rep":7.7}},{"name":"Fun Republic Mall, Lucknow","brand":"All Scents","open":"2026-08-31","comp":null,"m":{"Aug-26":[7400,3667,1000,0,2000,0],"Sep-26":[179840,110000,38348,1000,2000,0],"Oct-26":[250350,110000,43788,1000,2000,500],"Nov-26":[192546,110000,43788,1000,2000,500]},"pos":{"bills":371,"gross":627033,"days":87,"bpd":4.3,"aov":1690,"bpb":1.48,"disc":40.3,"oud":4.1,"bbb":26.0,"fra":36.1,"zero_pct":4.6,"unpaid_free":24,"gift":1.0,"phone":89,"rep":3.6}},{"name":"PVR Pacific Mall (Subhash Nagar)","brand":"All Scents","open":"2026-04-15","comp":"MYOP, Ajmal","m":{"Apr-26":[327524,75000,43553,1000,2000,500],"May-26":[684882,150000,46470,1000,2000,500],"Jun-26":[767218,150000,49245,1000,2000,500],"Jul-26":[612745,150000,49245,1000,2000,500],"Aug-26":[636364,150000,49245,1000,2000,500],"Sep-26":[554321,150000,41632,1000,2000,500],"Oct-26":[475606,150000,41632,1000,2000,500],"Nov-26":[540519,150000,41632,1000,2000,500]},"pos":{"bills":819,"gross":1649321,"days":60,"bpd":13.7,"aov":2014,"bpb":1.91,"disc":45.2,"oud":3.0,"bbb":32.7,"fra":29.2,"zero_pct":8.6,"unpaid_free":101,"gift":10.0,"phone":93,"rep":6.0}},{"name":"All Scent Popup","brand":"All Scents","open":"2026-05-01","comp":null,"m":{"Sep-25":[79500,0,0,0,0,0],"May-26":[104739,9000,24000,0,0,0],"Jun-26":[94345,9000,12000,0,0,0],"Oct-26":[127650,0,0,0,0,0],"Nov-26":[56475,0,0,0,0,0]},"pos":{"bills":187,"gross":288475,"days":15,"bpd":12.5,"aov":1543,"bpb":1.35,"disc":41.6,"oud":4.6,"bbb":21.4,"fra":42.0,"zero_pct":15.8,"unpaid_free":40,"gift":0.0,"phone":59,"rep":13.6}},{"name":"KW Delhi 6 Mall - Ghaziabaad (Love & More)","brand":"Love & More","open":"2026-02-05","comp":null,"m":{"Apr-26":[0,0,32531,0,0,0],"May-26":[147755,50000,32531,1000,2000,500],"Jun-26":[74725,50000,24909,1000,2000,500],"Jul-26":[79788,50000,35551,1000,2000,500],"Aug-26":[158755,45000,35551,1000,2000,500],"Sep-26":[60870,45000,35551,1000,2000,500],"Oct-26":[125468,45000,35551,1000,2000,500],"Nov-26":[0,45000,35551,1000,2000,500]},"pos":{"bills":81,"gross":107349,"days":36,"bpd":2.2,"aov":1325,"bpb":0.25,"disc":45.5,"oud":0.0,"bbb":10.8,"fra":5.0,"zero_pct":15.0,"unpaid_free":3,"gift":0.0,"phone":60,"rep":16.3}},{"name":"Mall Of Dehradun","brand":"All Scents","open":"2026-05-01","comp":null,"m":{"May-26":[270706,80000,40343,1000,2000,500],"Jun-26":[300122,80000,41653,1000,2000,500],"Jul-26":[325124,80000,41653,1000,2000,500],"Aug-26":[332199,80000,39033,1000,2000,500],"Sep-26":[225199,80000,39633,1000,2000,500],"Oct-26":[274725,80000,39633,1000,2000,500],"Nov-26":[348000,80000,39633,1000,2000,500]},"pos":{"bills":557,"gross":856621,"days":91,"bpd":6.1,"aov":1538,"bpb":1.27,"disc":37.3,"oud":5.1,"bbb":23.6,"fra":36.1,"zero_pct":6.5,"unpaid_free":30,"gift":9.0,"phone":77,"rep":7.2}},{"name":"Pacific Mall Dehradhun","brand":"All Scents","open":"2026-05-12","comp":"Ajmal","m":{"May-26":[254384,120000,31156,1000,2000,500],"Jun-26":[450199,120000,38653,1000,2000,500],"Jul-26":[410046,120000,38653,1000,2000,500],"Aug-26":[443561,120000,38653,1000,2000,500],"Sep-26":[371893,120000,38653,1000,2000,500],"Oct-26":[332599,120000,38653,1000,2000,500],"Nov-26":[317576,120000,38653,1000,2000,500]},"pos":{"bills":624,"gross":1028227,"days":89,"bpd":7.0,"aov":1648,"bpb":1.44,"disc":38.1,"oud":3.9,"bbb":31.0,"fra":29.5,"zero_pct":4.1,"unpaid_free":34,"gift":2.0,"phone":95,"rep":9.5}},{"name":"Aurum Square Mall Big","brand":"All Scents","open":"2026-06-04","comp":null,"m":{"Jun-26":[147927,22189,24561,1000,2000,500],"Jul-26":[154650,23198,17696,1000,2000,500],"Aug-26":[130150,19523,24301,1000,2000,500],"Sep-26":[213854,32078,48796,1000,2000,500],"Oct-26":[163070,24461,48796,1000,2000,500],"Nov-26":[126164,24461,48796,1000,2000,500]},"pos":{"bills":356,"gross":503085,"days":84,"bpd":4.2,"aov":1413,"bpb":1.17,"disc":39.7,"oud":1.2,"bbb":24.2,"fra":33.6,"zero_pct":8.9,"unpaid_free":23,"gift":20.0,"phone":94,"rep":3.6}},{"name":"Aurum Square Mall Small","brand":"All Scents","open":"2026-06-02","comp":null,"m":{"Jun-26":[199589,29938,4465,1000,2000,500],"Jul-26":[76900,11535,0,1000,2000,500],"Aug-26":[7700,1155,0,1000,2000,500],"Sep-26":[63480,9522,17078,1000,2000,500],"Oct-26":[69800,10470,21347,1000,2000,500],"Nov-26":[53250,10470,21347,1000,2000,500]},"pos":{"bills":150,"gross":192225,"days":48,"bpd":3.1,"aov":1282,"bpb":1.1,"disc":37.9,"oud":1.6,"bbb":27.7,"fra":36.9,"zero_pct":14.5,"unpaid_free":17,"gift":40.0,"phone":93,"rep":11.5}},{"name":"DLF Mall - Saket(love & More)","brand":"Love & More","open":"2026-08-05","comp":null,"m":{"Jul-26":[15979,25000,28922,1000,2000,500],"Aug-26":[52720,25000,35472,1000,2000,500],"Sep-26":[12270,32837,20306,1000,2000,500],"Oct-26":[48168,32837,39102,1000,2000,500],"Nov-26":[0,32837,39102,1000,2000,500]},"pos":null},{"name":"V3S Mall - Estailo","brand":"Estailo","open":"2026-01-11","comp":null,"m":{"Jun-26":[83165,90000,20122,1000,2000,500],"Jul-26":[95684,90000,38923,1000,2000,500],"Aug-26":[125405,90000,37744,1000,2000,500],"Sep-26":[104216,90000,30986,1000,2000,500],"Oct-26":[99840,90000,32038,1000,2000,500],"Nov-26":[0,90000,32038,1000,2000,500]},"pos":{"bills":103,"gross":48233,"days":7,"bpd":14.7,"aov":468,"bpb":0.0,"disc":64.1,"oud":0.0,"bbb":0.0,"fra":0.0,"zero_pct":0.0,"unpaid_free":0,"gift":0.0,"phone":10,"rep":0.0}},{"name":"G Square - Solan (Estailo)","brand":"Estailo","open":"2025-08-30","comp":null,"m":{"Apr-26":[0,30000,31469,1000,2000,500],"May-26":[0,30000,31469,1000,2000,500],"Jun-26":[56919,30000,34312,1000,2000,500],"Jul-26":[47855,30000,23347,1000,2000,500],"Aug-26":[46481,30000,23347,1000,2000,500],"Sep-26":[55115,30000,23347,1000,2000,500],"Oct-26":[48667,30000,23347,1000,2000,500],"Nov-26":[0,30000,23347,1000,2000,500]},"pos":null},{"name":"MGF Mall - Jaipur","brand":"All Scents","open":"2026-06-26","comp":null,"m":{"Jun-26":[36450,6666,9072,500,500,500],"Jul-26":[196824,40000,45715,1000,500,500],"Aug-26":[152700,40000,45715,1000,2000,500],"Sep-26":[125274,40000,45715,1000,2000,500],"Oct-26":[153650,40000,45715,1000,2000,500],"Nov-26":[176250,40000,45715,1000,2000,500]},"pos":{"bills":239,"gross":467774,"days":28,"bpd":8.5,"aov":1957,"bpb":2.17,"disc":44.5,"oud":4.7,"bbb":26.9,"fra":48.4,"zero_pct":7.1,"unpaid_free":37,"gift":0.0,"phone":62,"rep":40.9}},{"name":"Pacific Mall-NSP,Pitampura","brand":"All Scents","open":"2026-06-17","comp":"Perfume Point","m":{"Jun-26":[281047,78000,23020,1000,2000,500],"Jul-26":[600304,180000,41653,1000,2000,500],"Aug-26":[706455,180000,41653,1000,2000,500],"Sep-26":[488040,180000,16245,1000,2000,500],"Oct-26":[443361,180000,46735,1000,2000,500],"Nov-26":[426578,180000,46735,1000,2000,500]},"pos":{"bills":505,"gross":1457405,"days":52,"bpd":9.7,"aov":2886,"bpb":2.62,"disc":45.1,"oud":3.8,"bbb":27.2,"fra":31.2,"zero_pct":10.4,"unpaid_free":114,"gift":6.0,"phone":92,"rep":3.0}},{"name":"Pink Square Mall - Jaipur","brand":"All Scents","open":"2026-06-24","comp":null,"m":{"Jun-26":[25050,11666,1626,500,500,500],"Jul-26":[149320,50000,38668,1000,2000,500],"Aug-26":[150020,50000,45480,1000,2000,500],"Sep-26":[94950,50000,44017,1000,2000,500],"Oct-26":[80050,50000,18791,1000,2000,500],"Nov-26":[229600,50000,18791,1000,2000,500]},"pos":{"bills":247,"gross":420800,"days":20,"bpd":12.3,"aov":1704,"bpb":1.98,"disc":42.7,"oud":2.6,"bbb":45.9,"fra":25.5,"zero_pct":11.7,"unpaid_free":53,"gift":5.0,"phone":86,"rep":35.2}},{"name":"P&M Mall - Jamshedpur","brand":"All Scents","open":"2026-06-30","comp":null,"m":{"Jun-26":[13200,2266,0,1000,500,500],"Jul-26":[257310,68000,38785,1000,500,500],"Aug-26":[317664,68000,40229,1000,2000,500],"Sep-26":[234458,68000,41674,1000,2000,500],"Oct-26":[291568,68000,41674,1000,2000,500],"Nov-26":[237079,68000,41674,1000,2000,500]},"pos":{"bills":562,"gross":765609,"days":90,"bpd":6.2,"aov":1362,"bpb":1.19,"disc":39.2,"oud":5.1,"bbb":30.9,"fra":34.2,"zero_pct":15.3,"unpaid_free":74,"gift":41.0,"phone":95,"rep":4.9}},{"name":"Polo Central Mall - Agartala","brand":"All Scents","open":"2026-06-26","comp":null,"m":{"Jun-26":[38950,7500,4299,500,500,500],"Jul-26":[147974,45000,28428,1000,500,500],"Aug-26":[183963,45000,28428,1000,2000,500],"Sep-26":[184660,45000,28428,1000,2000,500],"Oct-26":[328450,45000,28428,1000,2000,500],"Nov-26":[170730,45000,28428,1000,2000,500]},"pos":{"bills":562,"gross":692190,"days":90,"bpd":6.2,"aov":1232,"bpb":1.24,"disc":37.1,"oud":2.0,"bbb":43.7,"fra":27.0,"zero_pct":8.0,"unpaid_free":33,"gift":39.0,"phone":91,"rep":9.0}},{"name":"City Centre Rohini","brand":"All Scents","open":"2026-07-09","comp":null,"m":{"Jul-26":[236135,52500,36091,1000,2000,500],"Aug-26":[363436,75000,44448,1000,2000,500],"Sep-26":[294756,75000,23388,1000,2000,500],"Oct-26":[231850,75000,42384,1000,2000,500],"Nov-26":[233554,75000,42384,1000,2000,500]},"pos":{"bills":328,"gross":814886,"days":38,"bpd":8.6,"aov":2484,"bpb":2.14,"disc":47.1,"oud":7.6,"bbb":22.2,"fra":35.0,"zero_pct":11.6,"unpaid_free":31,"gift":10.0,"phone":93,"rep":3.9}},{"name":"Pebble Downtown","brand":"All Scents","open":"2026-07-17","comp":"Perfume Point","m":{"Jul-26":[170000,34667,47224,1000,2000,500],"Aug-26":[366615,80000,47224,1000,2000,500],"Sep-26":[300699,80000,47224,1000,2000,500],"Oct-26":[281571,80000,47224,1000,2000,500],"Nov-26":[275450,80000,47224,1000,2000,500]},"pos":{"bills":570,"gross":953575,"days":70,"bpd":8.1,"aov":1673,"bpb":1.38,"disc":39.0,"oud":4.0,"bbb":19.6,"fra":38.5,"zero_pct":4.8,"unpaid_free":23,"gift":7.0,"phone":90,"rep":4.3}},{"name":"South City Mall","brand":"All Scents","open":"2026-07-26","comp":null,"m":{"Jul-26":[35450,28000,22480,1000,2000,500],"Aug-26":[263019,210000,42673,1000,2000,500],"Sep-26":[308500,210000,42673,1000,2000,500],"Oct-26":[320774,210000,42673,1000,2000,500],"Nov-26":[212627,210000,42673,1000,2000,500]},"pos":{"bills":306,"gross":919411,"days":22,"bpd":13.9,"aov":3005,"bpb":3.33,"disc":50.1,"oud":4.2,"bbb":25.9,"fra":38.5,"zero_pct":7.2,"unpaid_free":73,"gift":0.0,"phone":86,"rep":15.6}},{"name":"Airia Mall","brand":"All Scents","open":"2026-08-15","comp":"Ajmal","m":{"Aug-26":[115933,13333,31646,1000,2000,500],"Sep-26":[175470,25000,3118,1000,2000,500],"Oct-26":[169514,25000,35172,1000,2000,500],"Nov-26":[206400,25000,35172,1000,2000,500]},"pos":{"bills":372,"gross":561333,"days":78,"bpd":4.8,"aov":1509,"bpb":1.37,"disc":41.4,"oud":10.0,"bbb":27.3,"fra":33.8,"zero_pct":14.0,"unpaid_free":44,"gift":26.0,"phone":95,"rep":13.6}},{"name":"Ambuja City Centre Mall","brand":"All Scents","open":"2026-08-01","comp":"MYOP","m":{"Aug-26":[102450,55000,35524,1000,2000,500],"Sep-26":[90400,55000,39653,1000,2000,500],"Oct-26":[143050,55000,39653,1000,2000,500],"Nov-26":[148479,55000,39653,1000,2000,500]},"pos":{"bills":207,"gross":418378,"days":65,"bpd":3.2,"aov":2021,"bpb":2.24,"disc":40.5,"oud":4.3,"bbb":43.4,"fra":28.0,"zero_pct":19.0,"unpaid_free":50,"gift":35.0,"phone":95,"rep":17.3}},{"name":"Raipur City Centre Mall","brand":"All Scents","open":"2026-08-05","comp":null,"m":{"Aug-26":[175249,43333,30084,1000,2000,500],"Sep-26":[192700,50000,36572,1000,2000,500],"Oct-26":[172630,50000,36572,1000,2000,500],"Nov-26":[157048,50000,36572,1000,2000,500]},"pos":{"bills":426,"gross":527727,"days":71,"bpd":6.0,"aov":1239,"bpb":1.1,"disc":37.2,"oud":5.5,"bbb":25.6,"fra":24.8,"zero_pct":13.4,"unpaid_free":37,"gift":34.0,"phone":96,"rep":9.0}},{"name":"Zora The Mall Raipur","brand":"All Scents","open":"2026-08-02","comp":null,"m":{"Aug-26":[260128,55000,33847,1000,2000,500],"Sep-26":[231148,55000,35551,1000,2000,500],"Oct-26":[173258,55000,35551,1000,2000,500],"Nov-26":[251400,55000,35551,1000,2000,500]},"pos":{"bills":392,"gross":670745,"days":70,"bpd":5.6,"aov":1711,"bpb":1.48,"disc":35.1,"oud":3.0,"bbb":34.6,"fra":28.1,"zero_pct":15.5,"unpaid_free":43,"gift":36.0,"phone":96,"rep":7.1}},{"name":"BMS MALL, Jagdalpur","brand":"All Scents","open":"2026-09-05","comp":null,"m":{"Sep-26":[105770,21666,20099,1000,2000,0],"Oct-26":[90100,25000,27408,1000,2000,500],"Nov-26":[148650,25000,27408,1000,2000,500]},"pos":{"bills":306,"gross":531570,"days":83,"bpd":3.7,"aov":1737,"bpb":1.82,"disc":36.5,"oud":2.3,"bbb":41.7,"fra":23.6,"zero_pct":12.2,"unpaid_free":34,"gift":25.0,"phone":95,"rep":7.9}},{"name":"City Mall 36, Bilaspur","brand":"All Scents","open":"2026-09-04","comp":null,"m":{"Sep-26":[102270,27000,34732,1000,2000,0],"Oct-26":[124899,30000,38592,1000,2000,500],"Nov-26":[185500,30000,38592,1000,2000,500]},"pos":{"bills":320,"gross":412549,"days":82,"bpd":3.9,"aov":1289,"bpb":1.32,"disc":38.2,"oud":3.7,"bbb":42.9,"fra":24.2,"zero_pct":15.0,"unpaid_free":28,"gift":52.0,"phone":92,"rep":10.8}},{"name":"Crystal Mall, Rajkot","brand":"All Scents","open":"2026-09-28","comp":null,"m":{"Sep-26":[9300,1700,4807,0,2000,0],"Oct-26":[126088,17000,40123,1000,2000,500],"Nov-26":[179781,17000,40123,1000,2000,500]},"pos":{"bills":241,"gross":337270,"days":45,"bpd":5.4,"aov":1399,"bpb":1.67,"disc":38.7,"oud":5.2,"bbb":39.4,"fra":39.9,"zero_pct":14.7,"unpaid_free":42,"gift":32.0,"phone":92,"rep":6.3}},{"name":"Mittal Mall, Ajmer","brand":"All Scents","open":"2026-09-23","comp":null,"m":{"Sep-26":[36900,20000,5278,1000,2000,0],"Oct-26":[145995,75000,40613,1000,2000,500],"Nov-26":[160034,75000,40613,1000,2000,500]},"pos":{"bills":264,"gross":382329,"days":36,"bpd":7.3,"aov":1448,"bpb":1.77,"disc":40.3,"oud":7.0,"bbb":39.2,"fra":37.3,"zero_pct":11.2,"unpaid_free":25,"gift":42.0,"phone":83,"rep":18.7}},{"name":"Nexus Celebration Mall, Udaipur","brand":"All Scents","open":"2026-09-24","comp":"Ajmal","m":{"Sep-26":[43059,7500,7457,1000,2000,0],"Oct-26":[228178,100000,40669,1000,2000,500],"Nov-26":[242330,100000,40669,1000,2000,500]},"pos":{"bills":381,"gross":520767,"days":67,"bpd":5.7,"aov":1367,"bpb":1.73,"disc":37.3,"oud":5.2,"bbb":54.8,"fra":25.0,"zero_pct":7.1,"unpaid_free":13,"gift":50.0,"phone":81,"rep":1.9}},{"name":"Rohini City Centre, All Bling","brand":"All Bling","open":"2026-09-27","comp":null,"m":{"Sep-26":[0,0,2985,0,0,0],"Oct-26":[115041,60000,30784,0,0,0],"Nov-26":[0,60000,30784,0,0,500]},"pos":{"bills":372,"gross":304207,"days":35,"bpd":10.6,"aov":818,"bpb":0.0,"disc":8.6,"oud":0.0,"bbb":0.0,"fra":0.0,"zero_pct":0.0,"unpaid_free":0,"gift":0.0,"phone":97,"rep":27.6}},{"name":"RR Mall, Surat","brand":"All Scents","open":"2026-09-26","comp":null,"m":{"Sep-26":[11600,7500,7588,1000,2000,0],"Oct-26":[51597,45000,41674,1000,2000,500],"Nov-26":[117484,45000,41674,1000,2000,500]},"pos":{"bills":143,"gross":184481,"days":52,"bpd":2.8,"aov":1290,"bpb":1.67,"disc":39.3,"oud":3.8,"bbb":64.7,"fra":25.4,"zero_pct":23.8,"unpaid_free":40,"gift":77.0,"phone":97,"rep":26.8}},{"name":"Amanora Mall, All Scents","brand":"All Scents","open":"2026-10-28","comp":"MYOP","m":{"Oct-26":[24350,7500,4328,1000,2000,500],"Nov-26":[147651,75000,4328,1000,2000,500]},"pos":{"bills":129,"gross":172801,"days":33,"bpd":3.9,"aov":1340,"bpb":1.61,"disc":38.8,"oud":7.8,"bbb":50.4,"fra":30.4,"zero_pct":26.4,"unpaid_free":35,"gift":74.0,"phone":100,"rep":3.9}},{"name":"City Centre 2, Hatiara","brand":"All Scents","open":"2026-10-18","comp":null,"m":{"Oct-26":[127400,67167,4977,1000,2000,500],"Nov-26":[305149,155000,4977,1000,2000,500]},"pos":{"bills":161,"gross":451899,"days":15,"bpd":10.7,"aov":2807,"bpb":3.93,"disc":48.0,"oud":5.9,"bbb":29.5,"fra":50.2,"zero_pct":11.1,"unpaid_free":61,"gift":8.0,"phone":100,"rep":6.2}},{"name":"City Centre Mall, Siliguri","brand":"All Scents","open":"2026-10-22","comp":null,"m":{"Oct-26":[90100,30000,14115,1000,2000,500],"Nov-26":[326680,100000,14115,1000,2000,500]},"pos":{"bills":187,"gross":423080,"days":32,"bpd":5.8,"aov":2262,"bpb":2.66,"disc":38.8,"oud":10.4,"bbb":39.3,"fra":34.7,"zero_pct":22.5,"unpaid_free":58,"gift":63.0,"phone":100,"rep":16.0}},{"name":"Cosmos Mall, Siliguri","brand":"All Scents","open":"2026-10-25","comp":null,"m":{"Oct-26":[11900,12000,8922,1000,2000,500],"Nov-26":[46800,60000,8922,1000,2000,500]},"pos":{"bills":38,"gross":58200,"days":12,"bpd":3.2,"aov":1532,"bpb":2.37,"disc":42.2,"oud":0.0,"bbb":44.5,"fra":30.8,"zero_pct":51.1,"unpaid_free":46,"gift":0.0,"phone":100,"rep":10.5}},{"name":"Grand Highstreet, Hinjawadi","brand":"All Scents","open":"2026-10-29","comp":null,"m":{"Oct-26":[10098,3333,1965,1000,2000,500],"Nov-26":[134761,50000,1965,1000,2000,500]},"pos":{"bills":120,"gross":150159,"days":33,"bpd":3.6,"aov":1251,"bpb":1.48,"disc":38.0,"oud":4.0,"bbb":36.8,"fra":41.6,"zero_pct":22.0,"unpaid_free":32,"gift":44.0,"phone":88,"rep":0.0}},{"name":"Pacific Mall Jaipur, All Bling","brand":"All Bling","open":"2026-10-29","comp":null,"m":{},"pos":{"bills":36,"gross":30925,"days":8,"bpd":4.5,"aov":859,"bpb":0.0,"disc":13.7,"oud":0.0,"bbb":0.0,"fra":0.0,"zero_pct":0.0,"unpaid_free":0,"gift":0.0,"phone":61,"rep":0.0}},{"name":"Pacific Mall Jaipur, All Scents","brand":"All Scents","open":"2026-10-11","comp":"MYOP","m":{"Oct-26":[203899,33333,41674,1000,2000,500],"Nov-26":[336946,50000,41674,1000,2000,500]},"pos":{"bills":378,"gross":583342,"days":20,"bpd":18.9,"aov":1543,"bpb":1.74,"disc":37.3,"oud":7.0,"bbb":42.8,"fra":32.6,"zero_pct":18.0,"unpaid_free":51,"gift":61.0,"phone":91,"rep":0.6}},{"name":"City Centre Mall, Patna","brand":"All Scents","open":"2026-11-08","comp":null,"m":{"Nov-26":[211860,95833,0,1000,2000,500]},"pos":{"bills":151,"gross":221060,"days":21,"bpd":7.2,"aov":1464,"bpb":1.91,"disc":46.0,"oud":5.5,"bbb":44.4,"fra":27.0,"zero_pct":19.8,"unpaid_free":16,"gift":76.0,"phone":99,"rep":4.0}},{"name":"iThums Galleria, All Scents","brand":"All Scents","open":"2026-11-21","comp":null,"m":{"Nov-26":[37753,33333,0,1000,2000,500]},"pos":{"bills":35,"gross":41453,"days":10,"bpd":3.5,"aov":1184,"bpb":1.54,"disc":58.6,"oud":3.1,"bbb":39.9,"fra":52.1,"zero_pct":31.5,"unpaid_free":2,"gift":0.0,"phone":97,"rep":8.8}},{"name":"Nexus MBD Neopolis Mall, Ludhiana","brand":"All Scents","open":"2026-11-01","comp":"Ajmal","m":{"Nov-26":[210195,107000,0,1000,2000,500]},"pos":{"bills":118,"gross":259093,"days":23,"bpd":5.1,"aov":2196,"bpb":2.67,"disc":43.5,"oud":3.9,"bbb":41.6,"fra":42.7,"zero_pct":34.6,"unpaid_free":61,"gift":62.0,"phone":97,"rep":4.4}},{"name":"Z Square Mall, Kanpur","brand":"All Scents","open":"2026-11-07","comp":"MYOP","m":{"Nov-26":[149149,60000,0,1000,2000,500]},"pos":{"bills":109,"gross":158849,"days":24,"bpd":4.5,"aov":1457,"bpb":1.83,"disc":34.6,"oud":5.3,"bbb":57.5,"fra":15.6,"zero_pct":23.6,"unpaid_free":47,"gift":0.0,"phone":99,"rep":4.6}}]}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const L=D.live||{};
+const inr=v=>v==null?null:'₹'+Math.round(v).toLocaleString('en-IN');
+const num=v=>v==null?null:v.toLocaleString('en-IN');
+const pct=(a,b)=>(a==null||!b)?null:((a-b)/b*100);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+if(D.running_on_sample_data)$('banner').innerHTML='<div class="banner"><b>Some of this dashboard is estimated.</b> See the brief for what is missing.</div>';
+$('brand').textContent=D.brand||'';
+$('date').textContent=(D.week?'Week '+D.week.start+' to '+D.week.end+' · ':'')+'as of '+(D.as_of||'');
+$('headline').textContent=D.headline||'';
+const A=D.alarm;
+if(A&&A.metric){$('alarm').innerHTML='<div class="lbl">The one number this week</div><h2>'+esc(A.metric)+': '+num(A.prior_week)+' → '+num(A.this_week)+' ('+(A.delta_pct>0?'+':'')+A.delta_pct+'%)</h2><div>'+esc(A.driver||'')+'</div>'+(A.recommended_action?'<div class="do"><b>Do this week:</b> '+esc(A.recommended_action)+(A.expected_outcome?'<br><b>Expected:</b> '+esc(A.expected_outcome):'')+'</div>':'');}
+else{$('alarm').innerHTML='<div class="lbl">Steady week</div><h2>Nothing crossed a threshold.</h2>';}
+const K=[
+ ['Revenue (7d)',inr(L.revenue_7d),inr(L.revenue_prior_7d),pct(L.revenue_7d,L.revenue_prior_7d)],
+ ['Like-for-like revenue ('+(L.lfl_kiosks||'')+' kiosks)',inr(L.lfl_revenue_7d),inr(L.lfl_revenue_prior_7d),pct(L.lfl_revenue_7d,L.lfl_revenue_prior_7d)],
+ ['Bills',num(L.orders_7d),num(L.orders_prior_7d),pct(L.orders_7d,L.orders_prior_7d)],
+ ['AOV',inr(L.aov),inr(L.aov_prior),pct(L.aov,L.aov_prior)],
+ ['Kiosks at break-even pace',L.kiosks_at_breakeven_pace!=null?L.kiosks_at_breakeven_pace+' of '+L.kiosks_active:null,L.kiosks_at_breakeven_pace_prior!=null?L.kiosks_at_breakeven_pace_prior+' of '+L.kiosks_active_prior:null,pct(L.kiosks_at_breakeven_pace,L.kiosks_at_breakeven_pace_prior)],
+ ['New customers',num(L.new_customers),num(L.new_customers_prior),pct(L.new_customers,L.new_customers_prior)]
+].filter(k=>k[1]!=null);
+$('kpis').innerHTML=K.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="p">Prior '+(k[2]||'no data')+(k[3]!=null?' · <span class="'+(k[3]>=0?'up':'down')+'">'+(k[3]>=0?'▲ +':'▼ ')+k[3].toFixed(1)+'%</span>':'')+'</div></div>').join('');
+const T=(L.trend_4w||[]);
+$('trendTitle').textContent=T.length?'Revenue (bars) and bills (line), last '+T.length+' weeks':'No trend history yet';
+if(T.length){const w=960,h=230,p=40,bw=(w-2*p)/T.length;const mx=Math.max(...T.map(t=>t.revenue))*1.15;const mo=Math.max(...T.map(t=>t.orders))*1.25;
+let s='<svg viewBox="0 0 '+w+' '+h+'" width="100%" role="img" aria-label="Weekly revenue and bills">';
+T.forEach((t,i)=>{const x=p+i*bw+bw*.2,bh=(h-2*p)*t.revenue/mx,y=h-p-bh;const last=i==T.length-1;
+s+='<rect x="'+x+'" y="'+y+'" width="'+bw*.6+'" height="'+bh+'" rx="3" fill="'+(last?'#7a4b2a':'#d8c6b5')+'"/>';
+s+='<text x="'+(x+bw*.3)+'" y="'+(h-p-8)+'" text-anchor="middle" style="fill:#fff">₹'+(t.revenue/1e5).toFixed(1)+' L</text>';
+s+='<text x="'+(x+bw*.3)+'" y="'+(h-p+16)+'" text-anchor="middle">wk of '+t.week_start.slice(5)+'</text>';});
+const pts=T.map((t,i)=>[p+i*bw+bw*.5,h-p-(h-2*p)*t.orders/mo]);
+s+='<polyline fill="none" stroke="#a23b2a" stroke-width="2" points="'+pts.map(q=>q.join(',')).join(' ')+'"/>';
+pts.forEach((q,i)=>{s+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" fill="#a23b2a"/><text x="'+q[0]+'" y="'+(q[1]-9)+'" text-anchor="middle" style="fill:#a23b2a">'+num(T[i].orders)+' bills</text>';});
+s+='</svg>';$('trend').innerHTML=s;}
+const CH=(L.per_channel||[]);
+const cell=(v,f)=>v==null?'<td class="num nc">not connected</td>':'<td class="num">'+f(v)+'</td>';
+$('channels').innerHTML='<tr><th>Channel</th><th class="num">Revenue</th><th class="num">Bills</th><th class="num">Spend</th><th class="num">ROAS</th></tr>'+CH.map(c=>'<tr><td>'+esc(c.channel)+'</td>'+cell(c.revenue,inr)+cell(c.orders,num)+cell(c.spend,inr)+(c.roas==null?'<td class="num nc">n/a</td>':'<td class="num">'+c.roas+'x</td>')+'</tr>').join('');
+$('cites').innerHTML=(D.cross_teammate_inputs||[]).map(c=>'<li><b>'+esc(c.teammate)+'</b>: '+esc(c.insight)+' <a href="../../'+c.file+'">'+esc(c.file)+'</a></li>').join('')||'<li>No teammate inputs this week.</li>';
+const G=(D.gaps||[]);
+$('gaps').innerHTML='<tr><th>Metric</th><th class="num">Founder</th><th class="num">Live</th><th class="num">Gap</th></tr>'+G.map(g=>{const f=v=>v>10000?inr(v):num(v);return '<tr><td>'+esc(g.metric)+'</td><td class="num">'+f(g.founder)+'</td><td class="num">'+f(g.live)+'</td><td class="num '+(g.flag?'flag':'')+'">'+g.divergence_pct+'%'+(g.flag?' ⚑ past 20%':'')+'</td></tr>'}).join('');
+</script><script>{
+const P=JSON.parse(document.getElementById('pnl').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=v=>v==null||isNaN(v)?'–':(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN');
+const K=v=>(v<0?'−':'+')+'₹'+(Math.abs(v)/1000).toFixed(0)+'k';
+const CITY={"JHV Mall, Varanasi":"Varanasi|UP","The Opulent Mall, Ghaziabad":"Ghaziabad|Delhi NCR","Surya Treasure Island Mall, Bhilai":"Bhilai|Chhattisgarh","G Square - Solan":"Solan|North (other)","Acropolis Mall":"Kolkata|Kolkata","Avani Riverside Mall":"Howrah|Kolkata","The Capital Mall":"?|Unmapped","Logix Mall Noida":"Noida|Delhi NCR","Mani Square Mall":"Kolkata|Kolkata","MGF Mall Gurgaon":"Gurgaon|Delhi NCR","Lake Shore Mall - Thane":"Thane|West","Pacific D21 Mall":"Dwarka|Delhi NCR","The Mall of Faridabad":"Faridabad|Delhi NCR","V3S Mall Nirman Vihar":"Delhi|Delhi NCR","Pacific Mall Jasola":"Delhi|Delhi NCR","Pacific Mall Faridabad":"Faridabad|Delhi NCR","Fun Republic Mall, Lucknow":"Lucknow|UP","PVR Pacific Mall (Subhash Nagar)":"Delhi|Delhi NCR","All Scent Popup":"Pop-up|Unmapped","KW Delhi 6 Mall - Ghaziabaad (Love & More)":"Ghaziabad|Delhi NCR","Mall Of Dehradun":"Dehradun|Uttarakhand","Pacific Mall Dehradhun":"Dehradun|Uttarakhand","Aurum Square Mall Big":"?|Unmapped","Aurum Square Mall Small":"?|Unmapped","DLF Mall - Saket(love & More)":"Delhi|Delhi NCR","V3S Mall - Estailo":"Delhi|Delhi NCR","G Square - Solan (Estailo)":"Solan|North (other)","MGF Mall - Jaipur":"Jaipur|Rajasthan","Pacific Mall-NSP,Pitampura":"Delhi|Delhi NCR","Pink Square Mall - Jaipur":"Jaipur|Rajasthan","P&M Mall - Jamshedpur":"Jamshedpur|East (other)","Polo Central Mall - Agartala":"Agartala|East (other)","City Centre Rohini":"Delhi|Delhi NCR","Pebble Downtown":"Faridabad|Delhi NCR","South City Mall":"Kolkata|Kolkata","Airia Mall":"Gurgaon|Delhi NCR","Ambuja City Centre Mall":"Raipur|Chhattisgarh","Raipur City Centre Mall":"Raipur|Chhattisgarh","Zora The Mall Raipur":"Raipur|Chhattisgarh","BMS MALL, Jagdalpur":"Jagdalpur|Chhattisgarh","City Mall 36, Bilaspur":"Bilaspur|Chhattisgarh","Crystal Mall, Rajkot":"Rajkot|West","Mittal Mall, Ajmer":"Ajmer|Rajasthan","Nexus Celebration Mall, Udaipur":"Udaipur|Rajasthan","Rohini City Centre, All Bling":"Delhi|Delhi NCR","RR Mall, Surat":"Surat|West","Amanora Mall, All Scents":"Pune|West","City Centre 2, Hatiara":"Kolkata|Kolkata","City Centre Mall, Siliguri":"Siliguri|East (other)","Cosmos Mall, Siliguri":"Siliguri|East (other)","Grand Highstreet, Hinjawadi":"Pune|West","Pacific Mall Jaipur, All Bling":"Jaipur|Rajasthan","Pacific Mall Jaipur, All Scents":"Jaipur|Rajasthan","City Centre Mall, Patna":"Patna|East (other)","iThums Galleria, All Scents":"Greater Noida|Delhi NCR","Nexus MBD Neopolis Mall, Ludhiana":"Ludhiana|North (other)","Z Square Mall, Kanpur":"Kanpur|UP"};
+const city=s=>(CITY[s.name]||'?|Unmapped').split('|');
+const MS=P.months;
+const pl=(v,r)=>{const[g,rent,staff,lg,el,bl]=v;const net=g/1.18,cm1=net*r,other=lg+el+bl,opex=rent+staff+other,cm2=cm1-opex;return{g,net,cm1,rent,staff,other,opex,cm2,be:opex*1.18/r};};
+const ageAt=(s,m)=>{const i=MS.indexOf(m);const o=new Date(s.open);const mi=(2025-2025)*0;const om=MS.findIndex(x=>{const d=new Date('1 '+x.replace('-',' 20'));return d.getFullYear()==o.getFullYear()&&d.getMonth()==o.getMonth();});return om<0?null:i-om+1;};
+
+/* tabs */
+const tabs=[['weekly','Weekly brief'],['pnl','Kiosk P&L'],['ins','Kiosk insights'],['rep','Repeat & WhatsApp'],['del','Home delivery']];
+$('tabbar').innerHTML=tabs.map(t=>'<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+const show=t=>{tabs.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabbar').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);};
+$('tabbar').onclick=e=>{if(e.target.dataset.t)show(e.target.dataset.t);};
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(tabs.some(t=>t[0]===h))show(h);});
+
+/* ---------- P&L tab ---------- */
+$('pMonth').innerHTML=MS.slice().reverse().map(m=>'<option>'+m+'</option>').join('');
+let sortK='cm2',sortD=1,openK=null;
+const cols=[['name','Kiosk',0],['city','City',0],['age','Month #',1],['g','Gross',1],['net','Net',1],['cm1','CM1',1],['rent','Rent',1],['staff','Staff',1],['other','Other',1],['cm2','CM2',1],['cm2p','CM2 % net',1],['rentp','Rent % gross',1],['be','Break-even gross',1],['gap','Gap to break-even',1]];
+const rowsFor=()=>{const m=$('pMonth').value,r=+$('pRate').value,b=$('pBrand').value;
+ return P.stores.filter(s=>(b==='all'||s.brand==='All Scents')&&s.m[m]).map(s=>{const x=pl(s.m[m],r);return Object.assign({name:s.name,brand:s.brand,city:city(s)[0],age:ageAt(s,m),cm2p:x.net?x.cm2/x.net*100:null,rentp:x.g?x.rent/x.g*100:null,gap:x.g-x.be,s},x);});};
+const drawPnl=()=>{const R=rowsFor();
+ R.sort((a,b)=>{const A=a[sortK],B=b[sortK];return (typeof A==='string'?A.localeCompare(B):((A??-1e12)-(B??-1e12)))*sortD;});
+ const t=R.reduce((a,x)=>{['g','net','cm1','rent','staff','other','cm2'].forEach(k=>a[k]=(a[k]||0)+x[k]);return a;},{});
+ const pos=R.filter(x=>x.cm2>=0).length;const med=R.map(x=>x.g).sort((a,b)=>a-b)[Math.floor(R.length/2)]||0;
+ $('pKpis').innerHTML=[['Kiosks trading',R.length],['Gross',L(t.g)],['CM1',L(t.cm1)],['OPEX',L(t.rent+t.staff+t.other)],['CM2',L(t.cm2)],['CM2-positive kiosks',pos+' of '+R.length],['Median kiosk gross',L(med)]].map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v'+(k[0]==='CM2'?(t.cm2<0?' down':' up'):'')+'">'+k[1]+'</div></div>').join('');
+ const fmt=(k,x)=>k==='name'?'<td class="kn">'+esc(x.name)+(x.brand!=='All Scents'?' <span class="tag">'+esc(x.brand)+'</span>':'')+'</td>':k==='city'?'<td>'+esc(x.city)+'</td>':k==='age'?'<td class="num">'+(x.age??'–')+'</td>':/p$/.test(k)?'<td class="num'+(k==='rentp'&&x.rentp>=40?' down':'')+'">'+(x[k]==null?'–':x[k].toFixed(0)+'%')+'</td>':'<td class="num'+((k==='cm2'||k==='gap')?(x[k]<0?' down':' up'):'')+'">'+L(x[k])+'</td>';
+ $('pTable').innerHTML='<thead><tr>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'num':'')+(sortK===c[0]?' sorted':'')+'">'+c[1]+(sortK===c[0]?(sortD>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+R.map((x,i)=>'<tr data-i="'+esc(x.name)+'">'+cols.map(c=>fmt(c[0],x)).join('')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td>'+['g','net','cm1','rent','staff','other','cm2'].map(k=>'<td class="num">'+L(t[k])+'</td>').join('')+'<td class="num">'+(t.cm2/t.net*100).toFixed(0)+'%</td><td class="num">'+(t.rent/t.g*100).toFixed(0)+'%</td><td></td><td></td></tr></tfoot>';
+ if(openK)drawDetail(openK);};
+const drawDetail=name=>{const s=P.stores.find(x=>x.name===name);if(!s){$('pDetail').hidden=true;return;}openK=name;const r=+$('pRate').value;
+ const ms=MS.filter(m=>s.m[m]);const X=ms.map(m=>pl(s.m[m],r));
+ const line=(lbl,f,cls)=>'<tr class="'+(cls||'')+'"><td>'+lbl+'</td>'+X.map(x=>{const v=f(x);return '<td class="num'+(cls==='cm2'?(v<0?' down':' up'):'')+'">'+L(v)+'</td>';}).join('')+'<td class="num">'+L(X.reduce((a,x)=>a+f(x),0))+'</td></tr>';
+ const c=city(s);
+ $('pDetail').hidden=false;
+ $('pDetail').innerHTML='<h3>'+esc(s.name)+' <span class="hint">'+esc(c[0])+' · '+esc(s.brand)+' · opened '+esc(s.open)+(s.comp?' · competitor in mall: '+esc(s.comp):'')+' · CM1 at '+(r*100)+'%</span> <button type="button" id="pClose">Close</button></h3><div class="scroll"><table class="pl"><thead><tr><th>Line</th>'+ms.map(m=>'<th class="num">'+m+'</th>').join('')+'<th class="num">Total</th></tr></thead><tbody>'+
+ line('Gross sales',x=>x.g)+line('Net revenue (÷1.18)',x=>x.net)+line('CM1',x=>x.cm1,'sub')+line('Rent',x=>-x.rent)+line('Sales staff',x=>-x.staff)+line('Logistics, electricity, billing',x=>-x.other)+line('Total OPEX',x=>-x.opex,'sub')+line('CM2',x=>x.cm2,'cm2')+line('Break-even gross',x=>x.be)+'</tbody></table></div>';
+ $('pClose').onclick=()=>{openK=null;$('pDetail').hidden=true;};
+ $('pDetail').scrollIntoView({behavior:'smooth',block:'start'});};
+$('pTable').onclick=e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='name'||k==='city'?1:1);sortK=k;drawPnl();return;}const tr=e.target.closest('tbody tr');if(tr)drawDetail(tr.dataset.i);};
+['pMonth','pRate','pBrand'].forEach(id=>$(id).onchange=drawPnl);
+$('pCsv').onclick=()=>{const r=+$('pRate').value;const head=['Kiosk','Brand','City','Month','Gross','Net','CM1','Rent','Staff','Other','OPEX','CM2'];const lines=[head.join(',')];
+ P.stores.forEach(s=>MS.forEach(m=>{if(!s.m[m])return;const x=pl(s.m[m],r);lines.push(['"'+s.name.replace(/"/g,'""')+'"',s.brand,city(s)[0],m,...['g','net','cm1','rent','staff','other','opex','cm2'].map(k=>Math.round(x[k]))].join(','));}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='kiosk-pnl-monthly-cm1-'+(r*100)+'.csv';document.body.appendChild(a);a.click();a.remove();};
+drawPnl();
+
+/* ---------- Insights tab ---------- */
+const W=['Sep-26','Oct-26','Nov-26'];
+const winEnd=new Date('2026-11-30');
+const A=P.stores.filter(s=>s.brand==='All Scents'&&s.m['Nov-26']).map(s=>{const ms=W.filter(m=>s.m[m]);const X=ms.map(m=>pl(s.m[m],.55));const n=ms.length;const sum=k=>X.reduce((a,x)=>a+x[k],0);
+ const o=new Date(s.open),st=o>new Date('2026-09-01')?o:new Date('2026-09-01');const possible=Math.max(1,Math.round((winEnd-st)/864e5)+1);const p=s.pos||{};
+ return{s,name:s.name,city:city(s)[0],region:city(s)[1],comp:s.comp,age:ageAt(s,'Nov-26'),g:sum('g')/n,cm2:sum('cm2')/n,rent:sum('rent')/n,rentp:sum('rent')/sum('g')*100,staffp:sum('staff')/sum('g')*100,
+ aov:p.aov,gift:p.gift,rep:p.rep,zero:p.zero_pct,bbb:p.bbb,oud:p.oud,bpd:(p.bills||0)/possible,logged:Math.min(100,(p.days||0)/possible*100),possible};});
+const median=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
+const POS=A.filter(x=>x.cm2>=0),NEG=A.filter(x=>x.cm2<0);
+const tot=A.reduce((a,x)=>a+x.cm2,0);
+const kol=A.filter(x=>x.region==='Kolkata');const kolT=kol.reduce((a,x)=>a+x.cm2,0);
+$('iHead').innerHTML='<b>'+POS.length+' of '+A.length+' All Scents kiosks made money</b> on a 3-month average, and together the kiosks made '+K(tot)+' a month. The losses sit in rent and in one city: the '+kol.length+' Kolkata kiosks lost '+K(kolT)+' a month between them.';
+const top=A.slice().sort((a,b)=>b.cm2-a.cm2).slice(0,6),bot=A.slice().sort((a,b)=>a.cm2-b.cm2).slice(0,6);
+const mini=(L_,cls)=>'<table class="mini">'+L_.map(x=>'<tr><td>'+esc(x.name)+'<div class="hint">'+esc(x.city)+' · gross '+K(x.g).replace('+','')+'/mo · rent '+x.rentp.toFixed(0)+'% of gross</div></td><td class="num '+cls+'">'+K(x.cm2)+'</td></tr>').join('')+'</table>';
+$('iWork').innerHTML=mini(top,'up')+'<ul><li><b>Low rent for the footfall.</b> The top six pay 15 to 30% of gross in rent.</li><li><b>Mature NCR, Thane and Varanasi malls</b> with steady daily traffic. Nine of the top 12 kiosks are in Delhi NCR, Thane or UP.</li><li><b>Tier-2 cities work when the rent is right:</b> Bhilai, Agartala, Raipur Zora and Siliguri City Centre are all positive.</li><li><b>Where the gift offer runs, bills grow.</b> Ops found +7.7% bill size Oct to Nov at offer kiosks vs −1.9% elsewhere.</li></ul>';
+$('iNot').innerHTML=mini(bot,'down')+'<ul><li><b>Rent at 40%+ of gross</b> in every one of the bottom six except the newest. No counter fix closes that gap.</li><li><b>Kolkata:</b> the one city where you entered Tier-1 malls, against your own rule. It is the network\'s biggest loss centre.</li><li><b>Bills keyed in batches</b> at several kiosks (sales logged on a handful of days), which hides real performance and breaks WhatsApp timing.</li><li><b>Gift offer skipped</b> at Mani Square, South City, Acropolis, Opulent Ghaziabad, Avani and MGF Jaipur.</li></ul>';
+const cmpRows=[['Avg monthly gross','g',v=>K(v).replace('+','')],['Rent as % of gross','rentp',v=>v.toFixed(0)+'%'],['Staff as % of gross','staffp',v=>v.toFixed(0)+'%'],['Bills per open day','bpd',v=>v.toFixed(1)],['Average bill','aov',v=>L(v)],['Gift on ₹2,000+ bills','gift',v=>v.toFixed(0)+'%'],['Returning-customer bills','rep',v=>v.toFixed(1)+'%'],['Free bottles vs paid','zero',v=>v.toFixed(0)+'%'],['Bla Bli Blu share','bbb',v=>v.toFixed(0)+'%'],['Days with bills logged','logged',v=>v.toFixed(0)+'%']];
+$('iCmp').innerHTML='<tr><th>Measure (median)</th><th class="num">Profitable ('+POS.length+')</th><th class="num">Loss-making ('+NEG.length+')</th></tr>'+cmpRows.map(r=>{const a=median(POS.map(x=>x[r[1]])),b=median(NEG.map(x=>x[r[1]]));return '<tr><td>'+r[0]+'</td><td class="num">'+(a==null?'–':r[2](a))+'</td><td class="num">'+(b==null?'–':r[2](b))+'</td></tr>';}).join('');
+$('iCmpNote').textContent='Read: loss-making kiosks sell less and pay roughly double the rent share. Bill size, gift use, repeat rate and free bottles look about the same in both groups, so the counter is not what separates them. They also lean on Bla Bli Blu, the 50% margin brand, and log sales on fewer days.';
+const diag=x=>{const R=[];
+ if(x.rentp>=40)R.push(['Rent too high','Renegotiate to revenue share or rent ≤ '+L(x.g*0.25)+' (25% of gross). Set an exit date if refused.']);
+ if(x.age!=null&&x.age<=4)R.push(['Still ramping','Judge at month 6 on the gross trend, not CM2.']);
+ if(x.bpd<4)R.push(['Low traffic','Inviter staff at peak hours, fresh testers, mall activation, review ask. Check kiosk position in the mall.']);
+ if(x.gift!=null&&x.gift<20)R.push(['Gift offer skipped','Counter card step 1. Area manager checks bills weekly.']);
+ if(x.logged<60)R.push(['Bills keyed late','Bill every sale at the counter, in real time. Check cash vs POS.']);
+ if(x.bbb>=40)R.push(['Low-margin mix','Offer Fraganote or Jannat first on oud and gift asks.']);
+ if(x.zero>=20)R.push(['Free-bottle leak','Code every ₹0 line; area manager approves testers.']);
+ if(x.staffp>=30)R.push(['Staff cost high','One staff on weekdays, two on weekends, until gross grows.']);
+ if(!R.length)R.push(['Near break-even','Counter card and review ask should close the gap.']);return R;};
+$('iDiag').innerHTML='<tr><th>Kiosk</th><th>City</th><th class="num">Month #</th><th class="num">Gross/mo</th><th class="num">CM2/mo</th><th class="num">Rent %</th><th>Likely reasons</th><th>What to do</th></tr>'+NEG.sort((a,b)=>a.cm2-b.cm2).map(x=>{const d=diag(x);return '<tr><td class="kn">'+esc(x.name)+(x.comp?'<div class="hint">Competitor: '+esc(x.comp)+'</div>':'')+'</td><td>'+esc(x.city)+'</td><td class="num">'+(x.age??'–')+'</td><td class="num">'+K(x.g).replace('+','')+'</td><td class="num down">'+K(x.cm2)+'</td><td class="num'+(x.rentp>=40?' down':'')+'">'+x.rentp.toFixed(0)+'%</td><td>'+d.map(r=>'<span class="tag">'+r[0]+'</span>').join(' ')+'</td><td><ul class="tight">'+d.map(r=>'<li>'+r[1]+'</li>').join('')+'</ul></td></tr>';}).join('');
+const C=A.filter(x=>x.comp),N=A.filter(x=>!x.comp);const avg=(a,k)=>a.reduce((s,x)=>s+x[k],0)/a.length;
+const byC=w=>A.filter(x=>x.comp&&x.comp.includes(w));
+$('iComp').innerHTML='<table><tr><th></th><th class="num">Competitor in mall ('+C.length+')</th><th class="num">No tracked competitor ('+N.length+')</th></tr><tr><td>Avg CM2 / month</td><td class="num">'+L(avg(C,'cm2'))+'</td><td class="num">'+L(avg(N,'cm2'))+'</td></tr><tr><td>Avg gross / month</td><td class="num">'+K(avg(C,'g')).replace('+','')+'</td><td class="num">'+K(avg(N,'g')).replace('+','')+'</td></tr><tr><td>Avg rent / month</td><td class="num">'+K(avg(C,'rent')).replace('+','')+'</td><td class="num">'+K(avg(N,'rent')).replace('+','')+'</td></tr></table>'+
+ '<p><b>No, competition isn\'t what\'s hurting CM2.</b> Kiosks that share a mall with MYOP, Ajmal or Perfume Point sell more on average, and their CM2 is about the same as the rest. The pattern is that competitors pick the bigger, pricier malls, so those kiosks also pay more rent.</p>'+
+ '<ul><li><b>Where it goes wrong:</b> '+C.filter(x=>x.cm2<0).sort((a,b)=>a.cm2-b.cm2).map(x=>esc(x.name)+' ('+K(x.cm2)+', rent '+x.rentp.toFixed(0)+'%)').join('; ')+'. Most have rent at 40%+ of gross: a rent problem first.</li>'+
+ '<li><b>Where we beat them:</b> '+C.filter(x=>x.cm2>=0).sort((a,b)=>b.cm2-a.cm2).map(x=>esc(x.name)+' ('+K(x.cm2)+')').join('; ')+'.</li>'+
+ '<li>MYOP malls: '+byC('MYOP').length+' kiosks, avg '+K(avg(byC('MYOP'),'cm2'))+'. Ajmal malls: '+byC('Ajmal').length+', avg '+K(avg(byC('Ajmal'),'cm2'))+'.</li>'+
+ '<li><b>What to watch:</b> MYOP\'s 1 lakh Google reviews win the "perfume near me" search inside these malls. Start the review ask here first.</li></ul><p class="note">Competitor map from Market Analyst v2 plus Ajmal at Viviana/Lake Shore (CLAUDE.md). Lake Shore opened after Ajmal, so no before/after read is possible.</p>';
+const regs={};A.forEach(x=>{(regs[x.region]=regs[x.region]||[]).push(x);});
+$('iReg').innerHTML='<tr><th>Region</th><th class="num">Kiosks</th><th class="num">Profitable</th><th class="num">CM2 / month</th><th class="num">Rent % gross</th></tr>'+Object.entries(regs).map(([r,a])=>({r,a,c:a.reduce((s,x)=>s+x.cm2,0),rp:a.reduce((s,x)=>s+x.rent,0)/a.reduce((s,x)=>s+x.g,0)*100})).sort((a,b)=>a.c-b.c).map(o=>'<tr><td>'+esc(o.r)+'</td><td class="num">'+o.a.length+'</td><td class="num">'+o.a.filter(x=>x.cm2>=0).length+'</td><td class="num '+(o.c<0?'down':'up')+'">'+K(o.c)+'</td><td class="num">'+o.rp.toFixed(0)+'%</td></tr>').join('');
+$('iRegNote').textContent='Kolkata is the clearest pattern in the network: Tier-1 rents, the one thing CLAUDE.md says never to chase. City mapping is mine from mall names; Capital Mall, Aurum Square and the pop-up are unmapped. Please correct any that are wrong.';
+const late=A.filter(x=>x.logged<60&&x.possible>20&&x.name!=='All Scent Popup').sort((a,b)=>a.logged-b.logged);
+$('iData').innerHTML='<ul><li><b>Bills keyed late at '+late.length+' kiosks:</b> '+late.map(x=>esc(x.name)+' ('+x.logged.toFixed(0)+'% of days)').join('; ')+'. Daily sales are being entered in batches. That hides real days, breaks the WhatsApp bill message and is a cash-control risk.</li>'+
+ '<li><b>Repeat rates look too high at a few kiosks</b> (MGF Jaipur, Pink Square, RR Surat at 27 to 41% vs a 9% network median). Likely staff entering the same number. Check before trusting them.</li>'+
+ '<li><b>CM1 is a flat 55% in the MIS.</b> Switch the P&amp;L tab to 53% to see the true brand blend. Free bottles are not in the MIS at all.</li>'+
+ '<li><b>MIS and POS gross differ</b> for some kiosks (e.g. Pacific D21: MIS ₹2.63 L vs POS ₹3.07 L in Nov). P&amp;L uses the MIS.</li></ul>';
+const h=location.hash.slice(1);show(tabs.some(t=>t[0]===h)?h:'weekly');
+}
+</script></body></html>

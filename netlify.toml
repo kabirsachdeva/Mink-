@@ -1,0 +1,5 @@
+# Netlify serves only the /site folder (the dashboard). No build step:
+# my-work/growth-analyst/pipeline/refresh.py writes site/index.html.
+[build]
+  publish = "site"
+  command = ""

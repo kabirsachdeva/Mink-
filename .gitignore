@@ -1,0 +1,12 @@
+# Local Claude settings (may hold personal permissions)
+.claude/settings.local.json
+# Excel lock files, Python cache, OS junk
+~$*
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+desktop.ini
+# Never commit raw POS exports (customer phone numbers)
+*Sales Data Official*
+*.csv
