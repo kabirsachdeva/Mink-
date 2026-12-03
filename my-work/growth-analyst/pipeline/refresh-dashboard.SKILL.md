@@ -43,7 +43,13 @@ Scope is fixed: **All Scents, All Shades, All Bling kiosks only.** Mini counters
 
 5. **Check it renders.** Open `my-work/growth-analyst/dashboard.html` in the built-in browser, read the Overview, and check the console has no errors. Spot-check one number against the MIS (e.g. last full month CM2 for All Scents with the brand filter on Scents).
 
-6. **Report in chat (short, founder-grade):**
+6. **Publish to Netlify.** The pipeline also writes `site/index.html` (plus `robots.txt` and `_headers`, which tell search engines not to index the site). Netlify site `rococo-chaja-af58c8` deploys `site/` automatically from GitHub `kabirsachdeva/Mink-` (branch `main`), so commit and push:
+   ```
+   git add -A && git commit -m "Dashboard refresh <date>" && git push
+   ```
+   The repo is **public** (Kabir's choice, 3 Dec 2026) and the Netlify link is unlisted with no password. Never commit POS CSVs or anything with customer phone numbers (`.gitignore` blocks `*.csv`). If the push is blocked in this session, ask Kabir to run `git push` in PowerShell from the repo folder. Live link: https://rococo-chaja-af58c8.netlify.app (about 30 seconds after the push).
+
+7. **Report in chat (short, founder-grade):**
    - The Overview headline (week gross, WoW, like-for-like, last month CM2 and kiosks positive).
    - What changed since the previous build: compare `data/dashboard-data.json` with the last archive (new kiosks, kiosks that flipped CM2 sign, new alerts).
    - The top 2 or 3 "Needs your attention" items.

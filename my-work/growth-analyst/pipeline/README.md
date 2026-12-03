@@ -14,3 +14,7 @@ PYTHONIOENCODING=utf-8 python -W ignore refresh.py --site X   # also use a site 
 | `store_master.json` | Exclusions, POS-login → MIS-name map, city/region, competitors. Edit this, not the code |
 | `refresh-dashboard.SKILL.md` | The skill. Copy to `.claude/skills/refresh-dashboard/SKILL.md` |
 | `legacy/` | The 2 Dec scripts the previous dashboard was built with (reference only) |
+
+## Publishing
+
+`refresh.py` also writes `/site` (dashboard + noindex rules). Netlify (`rococo-chaja-af58c8.netlify.app`) deploys `/site` from GitHub `kabirsachdeva/Mink-` on every push to `main`. The repo is public: never commit POS exports.
