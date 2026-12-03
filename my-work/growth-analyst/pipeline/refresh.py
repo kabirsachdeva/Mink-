@@ -603,15 +603,37 @@ payouts = {'brands': {b: {'share': round(1 - MG.get(b, MG.get('_default', .55)),
            'sku': [[b, mo, n, round(v[0]), round(v[1])] for (b, mo, n), v in pay_sku.items() if abs(v[0]) >= 1],
            'paid': paid, 'ledger': 'all-shades/AllShades_Payouts.xlsx', 'basis': 'customer price incl. GST, after returns'}
 
+# ---------------------------------------------------------------- team reports (Your team tabs)
+TEAM = os.path.join(ROOT, 'my-work')
+
+
+def team_file(folder, pats):
+    for pat in pats:
+        fs = sorted(glob.glob(os.path.join(TEAM, folder, pat)))
+        if fs:
+            f = fs[-1]
+            txt = open(f, encoding='utf-8').read()
+            txt = re.sub(r'(?<!\d)[6-9]\d{9}(?!\d)', '[number]', txt)   # never ship a phone number
+            return {'file': os.path.relpath(f, ROOT).replace('\\', '/'), 'date': os.path.basename(f)[:10], 'md': txt}
+    return None
+
+
+team = {'ga': team_file('growth-analyst', ['*-brief.md']),
+        'rm': team_file('retention-manager', ['*-index.md']),
+        'ma': team_file('market-analyst', ['*-intel-report-v2.md', '*-intel-report.md']),
+        'cos': team_file('captain', ['*-90-day-roadmap.md']),
+        'rm_files': sorted(os.path.relpath(f, os.path.join(TEAM, 'retention-manager')).replace('\\', '/')
+                           for f in glob.glob(os.path.join(TEAM, 'retention-manager', '*', '*.md')))}
+
 data = {
     'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
     'cur_days_in_month': days_in_cur, 'insight_months': full, 'week': week, 'd0': d0.isoformat(), 'dend': end.isoformat(),
-    'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs to ' + mis_last + ' (sales come from the POS)'],
+    'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs to ' + mis_last + ' (sales come from the cloud)'],
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
                 'Cloud sales': [', '.join(os.path.basename(f) for f in cloud_files), fdate(site_f), 'sales by kiosk and month (allscents.themink.cloud)'] if site_f else None},
-    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix, 'payouts': payouts,
+    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix, 'payouts': payouts, 'team': team,
 }
 age = (dt.date.today() - pos_end).days
 if age > 3:

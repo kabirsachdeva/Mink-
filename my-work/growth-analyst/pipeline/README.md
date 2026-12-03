@@ -10,6 +10,7 @@ PYTHONIOENCODING=utf-8 python -W ignore refresh.py --site X   # also use a site 
 | File | What it is |
 |---|---|
 | `refresh.py` | Reads MIS + POS CSV + All Shades MIS (+ site export), computes everything, writes `../dashboard.html` and `../data/dashboard-data.json`, archives the old page |
+| `../../<teammate>/*.md` | **Your team tabs** (Chief of Staff, Growth Analyst, Retention Manager, Market Analyst). Each tab shows a brief worked out live from the data on every refresh, plus that teammate's latest report: `captain/*-90-day-roadmap.md` (parsed into a tickable plan; ticks are saved per browser), `growth-analyst/*-brief.md`, `retention-manager/*-index.md` and its templates, `market-analyst/*-intel-report-v2.md`. Write a newer dated file and refresh to update a tab |
 | `template.html` | The page design and all chart/table logic. Data is injected at `/*DATA*/null` |
 | `store_master.json` | Exclusions, POS-login → MIS-name map, city/region, competitors. Edit this, not the code |
 | `../kiosk-sizes.xlsx` | Kiosk floor sizes from the fit-out invoices, matched to dashboard kiosks (Exact / Probable / Missing). Sq ft from here is copied into `kiosk_master.xlsx` |

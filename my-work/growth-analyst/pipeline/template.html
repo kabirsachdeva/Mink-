@@ -118,6 +118,17 @@ nav.tabs button.sg{color:#8a6416;font-style:italic}nav.tabs button.sg.on{backgro
 .suggbanner{background:#fdf6e7;border:1px dashed #d9b46a;border-radius:var(--r);padding:9px 14px;margin:0 0 16px;font-size:13.5px;color:#6b4e12}
 .sugg{display:inline;background:#fdf6e7;color:#7a5814;border:1px dashed #d9b46a;border-radius:6px;padding:0 6px;font-size:.95em}.sugg::before{content:'Suggestion: ';font-weight:600}
 .ydue{border-top:1px solid var(--soft);padding-top:12px;margin-top:12px}.ydue h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ydue h3 .btn{margin-left:auto}
+.ngrp.t{margin-left:14px;padding-left:14px;border-left:1px solid var(--line);color:#2f5d8a}
+nav.tabs button.tm{color:#2f5d8a}nav.tabs button.tm.on{background:#2f5d8a;color:#fff}
+.emp{display:flex;gap:16px;align-items:flex-start;margin:0 0 16px}.empav{flex:0 0 52px;height:52px;border-radius:50%;background:#2f5d8a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;letter-spacing:.5px}
+.empt{flex:1}.empt h2{margin:0 0 2px}.empj{font-weight:600;margin-bottom:2px}.emprep{font-size:12.5px;color:var(--muted);text-align:right;min-width:150px}
+ol.brief{margin:0;padding-left:20px}ol.brief li{margin:0 0 10px;padding-left:4px;line-height:1.5}ol.brief li.bad::marker{color:#b3261e;font-weight:700}ol.brief li.good::marker{color:#1e7a46;font-weight:700}ol.brief li.watch::marker{color:#a0721c;font-weight:700}
+ul.asks{margin:0;padding-left:20px}ul.asks li{margin:0 0 6px}
+details.rep summary{cursor:pointer;font-weight:600}.md{margin-top:10px;font-size:14px;line-height:1.55}.md h3,.md h4,.md h5{margin:16px 0 6px}.md table{font-size:13px}.md blockquote{border-left:3px solid var(--line);margin:8px 0;padding:2px 12px;color:var(--muted)}
+.card.goal{border-left:4px solid #2f5d8a}.card.goal p{margin:4px 0;font-size:15px}
+.pitem{padding:8px 0;border-top:1px solid var(--soft);line-height:1.5}.pitem label{cursor:pointer}.pitem ul{margin:4px 0 0;padding-left:22px;color:var(--muted);font-size:13.5px}.pitem.done b,.pitem.done>span{text-decoration:line-through;color:var(--faint)}
+details.psec{margin:6px 0;border:1px solid var(--soft);border-radius:var(--r);padding:8px 12px}details.psec summary{cursor:pointer}
+@media(max-width:640px){.emp{flex-wrap:wrap}.emprep{text-align:left}}
 @media(max-width:640px){.wrap{padding:0 12px 40px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.filters .lbl{display:none}h2{font-size:20px}.lead{font-size:15.5px}.kpi .v{font-size:21px}header.top .fresh{margin-left:0}.card{padding:14px}}
 @media print{.bar,#tip{display:none}.tab[hidden]{display:block}body{background:#fff}}
 </style>
@@ -260,6 +271,45 @@ nav.tabs button.sg{color:#8a6416;font-style:italic}nav.tabs button.sg.on{backgro
 <div id="yDue" hidden></div></div>
 <div class="card"><h3>Owed vs paid, by month <span class="hint">payments are applied to the oldest unpaid month first</span></h3><div class="scroll"><table id="yMonths" class="mix"></table></div></div>
 <div class="card"><h3>Payments recorded <span class="hint" id="yLedger"></span></h3><div class="scroll"><table id="yPaid" class="mix"></table></div></div>
+</section>
+
+<!-- ================= YOUR TEAM ================= -->
+<section class="tab" id="tab-ga" hidden>
+<div id="gaHead"></div>
+<div class="kpis" id="gaKpis"></div>
+<div class="grid g2"><div class="card"><h3>My brief for you <span class="hint" id="gaWhen"></span></h3><ol class="brief" id="gaBrief"></ol></div>
+<div class="card"><h3>Kiosks to look at</h3><div class="scroll"><table class="mix" id="gaKio"></table></div><p class="note" id="gaKioNote"></p></div></div>
+<div class="card"><h3>What I need from you</h3><ul class="asks" id="gaAsk"></ul></div>
+<details class="card rep"><summary id="gaRepT">My last full report</summary><div class="md" id="gaRep"></div></details>
+</section>
+
+<section class="tab" id="tab-rm" hidden>
+<div id="rmHead"></div>
+<div class="kpis" id="rmKpis"></div>
+<div class="grid g2"><div class="card"><h3>My brief for you</h3><ol class="brief" id="rmBrief"></ol></div>
+<div class="card"><h3>Repeat customers by kiosk <span class="hint">last 3 complete months</span></h3><div class="scroll"><table class="mix" id="rmKio"></table></div><p class="note" id="rmKioNote"></p></div></div>
+<div class="card"><h3>My playbook: ready to send once customers opt in</h3><div class="scroll"><table class="mix" id="rmPlay"></table></div></div>
+<div class="card"><h3>What I need from you</h3><ul class="asks" id="rmAsk"></ul></div>
+<details class="card rep"><summary id="rmRepT">My last full report</summary><div class="md" id="rmRep"></div></details>
+</section>
+
+<section class="tab" id="tab-ma" hidden>
+<div id="maHead"></div>
+<div class="kpis" id="maKpis"></div>
+<div class="grid g2"><div class="card"><h3>My brief for you</h3><ol class="brief" id="maBrief"></ol></div>
+<div class="card"><h3>Kiosks that share a mall with a competitor <span class="hint" id="maWhen"></span></h3><div class="scroll"><table class="mix" id="maComp"></table></div></div></div>
+<div class="card"><h3>What I need from you</h3><ul class="asks" id="maAsk"></ul></div>
+<details class="card rep"><summary id="maRepT">My last full report</summary><div class="md" id="maRep"></div></details>
+</section>
+
+<section class="tab" id="tab-cos" hidden>
+<div id="cosHead"></div>
+<div class="card goal" id="cosGoal"></div>
+<div class="card"><h3>Scorecard: where we are vs the day-90 target</h3><div class="scroll"><table class="mix" id="cosScore"></table></div><p class="note">"Live now" is worked out from this dashboard's data on every refresh. "At plan start" is what the plan was written against.</p></div>
+<div class="card"><h3 id="cosNowT">This week</h3><div id="cosNow"></div></div>
+<div class="card"><h3>The full 90-day plan <span class="hint" id="cosProg"></span></h3><p class="note" style="margin-top:0">Tick items as they get done. Ticks are saved in this browser only.</p><div id="cosPlan"></div></div>
+<details class="card rep"><summary>Why this plan: the one recommendation behind it</summary><div class="md" id="cosWhy"></div></details>
+<details class="card rep"><summary id="cosRepT">The full plan document</summary><div class="md" id="cosRep"></div></details>
 </section>
 
 <!-- ================= ACTION PLAN (suggestions) ================= -->
@@ -448,9 +498,9 @@ function spark(vals){const W=84,H=22;if(!vals.length)return '';const mx=Math.max
  return '<svg class="spark" width="'+W+'" height="'+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="#d9d2c7"/>'+vals.map((v,i)=>v==null?'':'<rect x="'+(i*bw+1)+'" width="'+Math.max(1,bw-2)+'" y="'+Math.min(y(v),y0)+'" height="'+Math.max(1,Math.abs(y(v)-y0))+'" rx="1.5" fill="'+(v<0?'var(--neg)':'var(--s1)')+'"/>').join('')+'</svg>';}
 
 /* ---------- shell ---------- */
-const TABS=[['ov','Overview','n'],['pnl','Kiosk P&L','n'],['mix','Brand mix','n'],['coh','Cohorts','n'],['ins','Kiosk analysis','n'],['cus','Customers','n'],['pay','Shades payouts','n'],['src','Data & sources','n'],['act','Action plan','s'],['rep','Repeat & WhatsApp','s'],['del','Home delivery','s']];
-const tb_=g=>TABS.filter(t=>t[2]===g).map(t=>'<button type="button" data-t="'+t[0]+'"'+(g==='s'?' class="sg"':'')+'>'+t[1]+'</button>').join('');
-$('tabs').innerHTML='<span class="ngrp">Actual numbers</span>'+tb_('n')+'<span class="ngrp s">Suggestions &amp; next steps</span>'+tb_('s');
+const TABS=[['ov','Overview','n'],['pnl','Kiosk P&L','n'],['mix','Brand mix','n'],['coh','Cohorts','n'],['ins','Kiosk analysis','n'],['cus','Customers','n'],['pay','Shades payouts','n'],['src','Data & sources','n'],['cos','Chief of Staff','t'],['ga','Growth Analyst','t'],['rm','Retention Manager','t'],['ma','Market Analyst','t'],['act','Action plan','s'],['rep','Repeat & WhatsApp','s'],['del','Home delivery','s']];
+const tb_=g=>TABS.filter(t=>t[2]===g).map(t=>'<button type="button" data-t="'+t[0]+'"'+(g==='s'?' class="sg"':g==='t'?' class="tm"':'')+'>'+t[1]+'</button>').join('');
+$('tabs').innerHTML='<span class="ngrp">Actual numbers</span>'+tb_('n')+'<span class="ngrp t">Your team</span>'+tb_('t')+'<span class="ngrp s">Suggestions &amp; next steps</span>'+tb_('s');
 const show=t=>{TABS.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);drawCharts();};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);scrollTo({top:0});}};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))show(h);});
@@ -846,6 +896,134 @@ $('yDue').onclick=e=>{const b=e.target.closest('button[data-csv]');if(!b)return;
  PY.sku.filter(r=>r[0]===x.b&&set.has(r[1])).sort((a,b)=>M.indexOf(a[1])-M.indexOf(b[1])||b[3]-a[3]).forEach(r=>L_.push([q(r[2]),r[1],r[4],r[3],Math.round(r[3]*x.share)].join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L_.join('\n')],{type:'text/csv'}));a.download='all-shades-payout-'+x.b.toLowerCase().replace(/\s+/g,'-')+'-'+um.map(r=>r.m).join('_')+'.csv';document.body.appendChild(a);a.click();a.remove();};
 
+/* ---------- YOUR TEAM ---------- */
+const TM=D.team||{};
+const mdI=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+function md(src){if(!src)return '<p class="hint">No report yet.</p>';const A=src.replace(/\r/g,'').split('\n');let h='',i=0;
+ const isList=x=>/^\s*([-*]|\d+\.)\s/.test(x),isBlock=x=>/^(#{1,4}\s|\||>)/.test(x)||isList(x);
+ while(i<A.length){const l=A[i];let m;
+  if(!l.trim()){i++;continue;}
+  if((m=l.match(/^(#{1,4})\s+(.*)/))){const n=Math.min(5,m[1].length+2);h+='<h'+n+'>'+mdI(m[2])+'</h'+n+'>';i++;continue;}
+  if(/^\|/.test(l)){const rows=[];while(i<A.length&&/^\|/.test(A[i]))rows.push(A[i++]);const cells=r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());const body=rows.filter(r=>!/^\|[\s\-:|]+\|\s*$/.test(r));
+   h+='<div class="scroll"><table class="mix"><thead><tr>'+cells(body[0]).map(c=>'<th>'+mdI(c)+'</th>').join('')+'</tr></thead><tbody>'+body.slice(1).map(r=>'<tr>'+cells(r).map(c=>'<td>'+mdI(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';continue;}
+  if(isList(l)){let o='';const st=[];
+   while(i<A.length&&(isList(A[i])||(st.length&&/^\s{2,}\S/.test(A[i])))){const x=A[i++];const mm=x.match(/^(\s*)([-*]|\d+\.)\s+(.*)/);
+    if(!mm){o+=' '+mdI(x.trim());continue;}
+    const ind=mm[1].length,tg=/\d/.test(mm[2])?'ol':'ul';
+    while(st.length&&ind<st[st.length-1].ind)o+='</li></'+st.pop().tg+'>';
+    if(!st.length||ind>st[st.length-1].ind){st.push({ind,tg});o+='<'+tg+'><li>';}else o+='</li><li>';
+    o+=mdI(mm[3]);}
+   while(st.length)o+='</li></'+st.pop().tg+'>';h+=o;continue;}
+  if(/^>/.test(l)){let q='';while(i<A.length&&/^>/.test(A[i]))q+=mdI(A[i++].replace(/^>\s?/,''))+'<br>';h+='<blockquote>'+q+'</blockquote>';continue;}
+  let p='';while(i<A.length&&A[i].trim()&&!isBlock(A[i]))p+=(p?' ':'')+A[i++].trim();h+='<p>'+mdI(p)+'</p>';}
+ return h;}
+const mdSec=(src,title)=>{if(!src)return '';const parts=src.split(/\n(?=## )/);const x=parts.find(p=>p.startsWith('## '+title));return x?x.replace(/^## .*\n/,''):'';};
+const empHead=(ini,title,job,watch,rep)=>'<div class="emp"><div class="empav">'+ini+'</div><div class="empt"><h2>'+title+'</h2><div class="empj">'+job+'</div><div class="hint">'+watch+'</div></div><div class="emprep">'+(rep?'Last full report<br><b>'+esc(rep.date)+'</b><br><code>'+esc(rep.file.replace('my-work/',''))+'</code>':'No full report yet')+'</div></div>';
+const KP=a=>a.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[3]||'')+'">'+k[1]+'</div><div class="d">'+k[2]+'</div></div>').join('');
+const LI=(cls,t)=>'<li class="'+cls+'">'+t+'</li>';
+const PM=FULL[FULL.length-2];
+function lastRows(st,m){return st.filter(s=>hasCost(s,m)).map(s=>{const a=pl(s.m[m],RT(s));return{s,g:a.g,cm2:a.cm2,be:a.be,net:a.net};});}
+function weekUPT(){const w=D.week,a=dn(w.start),b=dn(w.end);const A_=D.stores.filter(s=>s.brand==='All Scents');const u=sum(A_,s=>dsum(s.du,a,b)),n=sum(A_,s=>dsum(s.db,a,b));return n?u/n:null;}
+function oudShare(m){const oi=XB.indexOf('Oud Legacy');let t=0,o=0;X.b.forEach(r=>{if(r[1]!==m||kBrand[XK[r[0]]]!=='All Scents')return;t+=r[3];if(r[2]===oi)o+=r[3];});return t?o/t:null;}
+const askList=re=>(D.warn||[]).filter(w=>re.test(w)).map(w=>LI('',esc(w)));
+
+function renderGA(){const st=S(),R=lastRows(st,LAST),w=D.week;
+ const g=sum(st,s=>s.m[LAST]?s.m[LAST].v[0]:0),gp=sum(st,s=>s.m[PM]?s.m[PM].v[0]:0),c2=sum(R,r=>r.cm2),pos=R.filter(r=>r.cm2>=0).length,beN=R.filter(r=>r.g>=r.be).length,gap=sum(R.filter(r=>r.g<r.be),r=>r.be-r.g);
+ const wk=pc(w.this.g,w.prior.g),lfl=pc(w.lfl_this,w.lfl_prior),aov=pc(w.this.aov,w.prior.aov);
+ $('gaHead').innerHTML=empHead('GA','Growth Analyst','Owns the numbers: sales, kiosk P&amp;L, the weekly read.','Watches gross per kiosk against break-even, bill size, and which kiosks are pulling the chain up or down. Re-reads everything on every refresh.',TM.ga);
+ $('gaKpis').innerHTML=KP([['Gross '+LAST,LK(g),PS(pc(g,gp))+' vs '+PM,cls(g-gp)],['CM2 '+LAST,SK(c2),'at CM1 '+rateLab(),cls(c2)],['Kiosks covering their costs',pos+' of '+R.length,LAST+', CM2 positive',pos<R.length/2?'down':''],['Short of break-even',LK(gap),'the gross the loss-making kiosks are missing a month','down'],['Last 7 days',LK(w.this.g),PS(wk)+' vs prior week',cls(wk)],['Like-for-like',PS(lfl),w.lfl_n+' kiosks open both weeks',cls(lfl)]]);
+ $('gaWhen').textContent='worked out from data to '+dlab(DNE,1);
+ const top=R.slice().sort((a,b)=>b.cm2-a.cm2).slice(0,3),bot=R.slice().sort((a,b)=>a.cm2-b.cm2).slice(0,3);
+ const mv=R.map(r=>({...r,p:r.s.m[PM]?r.s.m[PM].v[0]:null})).filter(r=>r.p>50000).map(r=>({...r,d:r.g-r.p})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,4);
+ const F=[];
+ F.push(LI(pos>=R.length/2?'good':'bad','<b>The number that matters: '+pos+' of '+R.length+' kiosks covered their own costs in '+LAST+'.</b> Together the kiosks made '+SK(c2)+' CM2. The ones below break-even are '+LK(gap)+' of gross a month short.'+SG('Judge every action on whether it lifts counter sales or bill size at the kiosks just under break-even.')));
+ F.push(LI(Math.abs(wk-lfl)>3?'watch':wk>=0?'good':'bad','<b>Last 7 days ('+dfmt(w.start)+' to '+dfmt(w.end)+'): '+LK(w.this.g)+', '+PS(wk)+' on the week before.</b> Like-for-like across '+w.lfl_n+' kiosks: '+PS(lfl)+'.'+(Math.abs(wk-lfl)>3?' The headline and the like-for-like disagree, so a few kiosks (new ones or late billing) are moving the total, not the core.':'')));
+ F.push(LI(aov<0?'bad':'good','<b>Average bill '+L(w.this.aov)+'</b> ('+PS(aov)+' on the week before)'+(weekUPT()?', '+weekUPT().toFixed(2)+' bottles per bill':'')+'.'+(aov<0?SG('Push the Buy 2 / Buy 3 offer at billing; bill size is the cheapest lever.'):'')));
+ F.push(LI('good','<b>Best kiosks in '+LAST+':</b> '+top.map(r=>esc(r.s.name)+' ('+SK(r.cm2)+')').join(', ')+'.'+SG('Find out what their staff do differently and copy it.')));
+ F.push(LI('bad','<b>Weakest in '+LAST+':</b> '+bot.map(r=>esc(r.s.name)+' ('+SK(r.cm2)+')').join(', ')+'.'+SG('If gross is near average, it is a rent problem: open the rent talk.')));
+ if(mv.length)F.push(LI('watch','<b>Biggest moves '+PM+' to '+LAST+':</b> '+mv.map(r=>esc(r.s.name)+' '+(r.d>=0?'+':'−')+LK(Math.abs(r.d)).replace('−','')).join(', ')+'.'));
+ const brAs=BR['All Scents'];if(brAs&&brAs<.549){const real=sum(R,r=>pl(r.s.m[LAST],BR[r.s.brand]||.55).cm2),flat=sum(R,r=>pl(r.s.m[LAST],.55).cm2);F.push(LI('watch','<b>The MIS margin is too generous.</b> At the real brand mix All Scents earns '+(brAs*100).toFixed(1)+'%, not 55%, so '+LAST+' CM2 is '+SK(real)+', not '+SK(flat)+'.'+SG('Sell more Oud Legacy (60%) and Fraganote (55%) against Bla Bli Blu (50%).')));}
+ $('gaBrief').innerHTML=F.join('');
+ const near=R.filter(r=>r.g<r.be&&r.g>=r.be*.8).sort((a,b)=>(b.g/b.be)-(a.g/a.be));
+ $('gaKio').innerHTML='<thead><tr><th>Kiosk</th><th class="num">Gross '+LAST+'</th><th class="num">Break-even</th><th class="num">Short by</th><th class="num">CM2</th></tr></thead><tbody>'+near.slice(0,12).map(r=>'<tr><td>'+esc(r.s.name)+'</td><td class="num">'+LK(r.g)+'</td><td class="num">'+LK(r.be)+'</td><td class="num down">'+LK(r.be-r.g)+'</td><td class="num '+cls(r.cm2)+'">'+SK(r.cm2)+'</td></tr>').join('')+'</tbody>';
+ $('gaKioNote').innerHTML=near.length+' kiosk'+(near.length===1?' is':'s are')+' within 20% of break-even in '+LAST+'. These are the cheapest to tip into profit.'+SG('Give them the counter push first: gift offer at ₹2,000+, Buy 3 ask, top-10 stock check.');
+ const ask=askList(/ASM|Sq ft|City unknown|No costs|POS Excel|POS data ends/);
+ $('gaAsk').innerHTML=(ask.join('')||LI('','Nothing blocking me right now.'))+LI('','Footfall: no kiosk counts walk-ins, so I can\'t tell fewer visitors from fewer sales. A clicker count at 5 kiosks for 2 weeks would fix it.');
+ $('gaRepT').textContent='My last full report'+(TM.ga?' ('+TM.ga.date+', written from data at the time)':'');$('gaRep').innerHTML=md(TM.ga&&TM.ga.md);}
+
+function renderRM(){const st=S().filter(s=>s.pos&&s.pos.bills>=30),w=D.week;const B=sum(st,s=>s.pos.bills);
+ const ph=B?sum(st,s=>s.pos.phone*s.pos.bills)/B:null,rp=B?sum(st,s=>(s.pos.rep||0)*s.pos.bills)/B:null;
+ const avgR=avgv(st.map(s=>s.pos.rep)),sus=st.filter(s=>s.pos.rep!=null&&avgR&&s.pos.rep>Math.max(25,3*avgR));
+ $('rmHead').innerHTML=empHead('RM','Retention Manager','Owns repeat customers: WhatsApp, win-back, the reasons people come back.','Watches repeat share of bills, phone capture at the counter and which kiosks bring people back. Customers come back for the staff and the range, so I never lead with a discount.',TM.rm);
+ $('rmKpis').innerHTML=KP([['Repeat bills, last 7 days',w.this.rep!=null?w.this.rep.toFixed(1)+'%':'–',(w.prior.rep!=null?'was '+w.prior.rep.toFixed(1)+'% the week before':''),cls(w.this.rep-w.prior.rep)],['Repeat bills, 3 months',rp!=null?rp.toFixed(1)+'%':'–','share of bills from a returning phone'],['Phone captured',ph!=null?ph.toFixed(0)+'%':'–','of bills, last 3 months'],['WhatsApp opt-ins recorded','0','nothing can be sent until this moves','down']]);
+ const lowPh=st.filter(s=>s.pos.phone<80).sort((a,b)=>a.pos.phone-b.pos.phone);
+ const ok=st.filter(s=>!sus.includes(s)&&s.pos.bills>=100);const hi=ok.slice().sort((a,b)=>b.pos.rep-a.pos.rep).slice(0,3),lo=ok.slice().sort((a,b)=>a.pos.rep-b.pos.rep).slice(0,3);
+ const F=[];
+ F.push(LI('bad','<b>Zero customers have said yes to WhatsApp, so every message I have written is blocked.</b> A phone number on a bill is not consent.'+SG('Add one line at billing: "Can we WhatsApp you when new scents come in? Reply YES." Send bill-thank-you to each new number.')));
+ F.push(LI(rp>=10?'good':'watch','<b>'+(rp!=null?rp.toFixed(1):'–')+'% of bills come from a returning customer</b> (last 3 months), '+(w.this.rep!=null?w.this.rep.toFixed(1)+'% last week':'')+'. Most buyers never come back after the first bill.'+SG('Day-21 "come try the next one" message is the moment most likely to lift this.')));
+ F.push(LI(lowPh.length?'watch':'good','<b>Phone captured on '+(ph!=null?ph.toFixed(0):'–')+'% of bills.</b>'+(lowPh.length?' Weakest: '+lowPh.slice(0,4).map(s=>esc(s.name)+' ('+s.pos.phone.toFixed(0)+'%)').join(', ')+'.'+SG('Ask the area manager to fix number capture at these kiosks first.'):'')));
+ if(hi.length)F.push(LI('good','<b>Kiosks that bring people back most:</b> '+hi.map(s=>esc(s.name)+' ('+s.pos.rep.toFixed(1)+'%)').join(', ')+'. Least: '+lo.map(s=>esc(s.name)+' ('+s.pos.rep.toFixed(1)+'%)').join(', ')+'.'+SG('Ask the top kiosks what their staff say at the counter.')));
+ if(sus.length)F.push(LI('watch','<b>Repeat rates I don\'t trust:</b> '+sus.map(s=>esc(s.name)+' ('+s.pos.rep.toFixed(0)+'%)').join(', ')+'. Probably staff typing the same number on many bills.'+SG('Check before using these kiosks as the example.')));
+ $('rmBrief').innerHTML=F.join('');
+ const rk=ok.slice().sort((a,b)=>b.pos.rep-a.pos.rep);
+ $('rmKio').innerHTML='<thead><tr><th>Kiosk</th><th class="num">Bills</th><th class="num">Repeat</th><th class="num">Phone captured</th></tr></thead><tbody>'+rk.map(s=>'<tr><td>'+esc(s.name)+'</td><td class="num">'+s.pos.bills.toLocaleString('en-IN')+'</td><td class="num">'+s.pos.rep.toFixed(1)+'%</td><td class="num '+(s.pos.phone<80?'down':'')+'">'+s.pos.phone.toFixed(0)+'%</td></tr>').join('')+'</tbody>';
+ $('rmKioNote').textContent='Kiosks with 100+ bills. Repeat = bills from a phone number seen on an earlier day, shared and staff numbers removed.';
+ const what={'whatsapp/bill-thank-you.md':['Sent right after billing. Asks for the WhatsApp YES.','Ready: send first'],'whatsapp/post-visit-check-in.md':['A few days later: how is the scent wearing, plus the review ask.','Needs opt-in'],'whatsapp/first-to-second-visit.md':['Day 21: invite back to try the next scent.','Needs opt-in'],'whatsapp/replenishment.md':['When the bottle is likely running low.','Needs opt-in'],'whatsapp/win-back.md':['Day 60 for lapsed buyers. New arrivals, no discount.','Needs opt-in'],'email/bill-receipt.md':['Email receipt.','Needs an email list'],'email/first-to-second-visit.md':['Email version of day 21.','Needs an email list'],'email/win-back.md':['Email win-back.','Needs an email list'],'segments/first-time-buyers.md':['Who bought once, in 4 bands by recency.','Reference'],'segments/repeat-buyers.md':['Who came back, plus the high-value group.','Reference']};
+ $('rmPlay').innerHTML='<thead><tr><th>Piece</th><th>What it does</th><th>Status</th></tr></thead><tbody>'+(TM.rm_files||[]).slice().sort((x,y)=>(x==='whatsapp/bill-thank-you.md'?-1:y==='whatsapp/bill-thank-you.md'?1:0)||((x[0]==='w'?0:x[0]==='s'?2:1)-(y[0]==='w'?0:y[0]==='s'?2:1))||x.localeCompare(y)).map(f=>{const x=what[f]||['',''];return '<tr><td><code>'+esc(f)+'</code></td><td>'+esc(x[0])+'</td><td>'+(x[1]?'<span class="tag '+(/Ready/.test(x[1])?'':/Reference/.test(x[1])?'mtd':'est')+'">'+esc(x[1])+'</span>':'')+'</td></tr>';}).join('')+'</tbody>';
+ $('rmAsk').innerHTML=LI('','Say yes to the opt-in line at billing. Without it nothing in the playbook can go out.')+LI('','Pick a WhatsApp Business number and tool (for example Interakt or Wati) so messages can be sent from the kiosk name.')+LI('','A staff code on each bill. Customers come back for the person who helped them, and today the POS only records the kiosk.');
+ $('rmRepT').textContent='My last full report'+(TM.rm?' ('+TM.rm.date+')':'');$('rmRep').innerHTML=md(TM.rm&&TM.rm.md);}
+
+function renderMA(){const st=S(),R=lastRows(st,LAST);const by={};const none=[];
+ R.forEach(r=>{const c=r.s.comp;if(!c){none.push(r);return;}c.split(',').map(x=>x.trim()).forEach(x=>(by[x]=by[x]||[]).push(r));});
+ const av=a=>a.length?sum(a,r=>r.g)/a.length:null,ac=a=>a.length?sum(a,r=>r.cm2)/a.length:null,ap=a=>a.length?a.filter(r=>r.cm2>=0).length/a.length*100:null;
+ const withC=R.filter(r=>r.s.comp);
+ $('maHead').innerHTML=empHead('MA','Market Analyst','Owns the competition: who sells perfume in our malls, at what price, and how they pull customers.','Tracks MYOP, Ajmal, Perfume Point, Bella Vita, Skinn and the brands we stock that also sell online. Compares our kiosks that share a mall with a competitor against the rest.',TM.ma);
+ $('maKpis').innerHTML=KP([['Kiosks sharing a mall with a competitor',withC.length+' of '+R.length,'tracked in store_master.json'],['Their average gross',LK(av(withC)),LAST+', vs '+LK(av(none))+' without one',cls(av(withC)-av(none))],['Their average CM2',SK(ac(withC)),'vs '+SK(ac(none))+' without one',cls(ac(withC)-ac(none))],['Google reviews (ours)','0','MYOP has about 1 lakh','down']]);
+ $('maWhen').textContent=LAST;
+ const rows=Object.entries(by).sort((a,b)=>b[1].length-a[1].length);
+ $('maComp').innerHTML='<thead><tr><th>Competitor in the mall</th><th class="num">Our kiosks</th><th class="num">Avg gross</th><th class="num">Avg CM2</th><th class="num">CM2 positive</th></tr></thead><tbody>'+rows.map(([c,a])=>'<tr><td>'+esc(c)+'<div class="hint">'+a.map(r=>esc(r.s.name)).join(', ')+'</div></td><td class="num">'+a.length+'</td><td class="num">'+LK(av(a))+'</td><td class="num '+cls(ac(a))+'">'+SK(ac(a))+'</td><td class="num">'+ap(a).toFixed(0)+'%</td></tr>').join('')+'<tr class="sub"><td>No tracked competitor</td><td class="num">'+none.length+'</td><td class="num">'+LK(av(none))+'</td><td class="num '+cls(ac(none))+'">'+SK(ac(none))+'</td><td class="num">'+(ap(none)||0).toFixed(0)+'%</td></tr></tbody>';
+ const F=[];const diff=pc(av(withC),av(none));
+ F.push(LI(diff>=0?'good':'watch','<b>Kiosks next to a competitor average '+LK(av(withC))+' gross vs '+LK(av(none))+' elsewhere ('+PS(diff)+').</b> '+(diff>=0?'Sharing a mall with a perfume brand is not hurting us; those malls have more perfume shoppers.':'Competition is costing us at those malls.')));
+ rows.forEach(([c,a])=>{const d=pc(av(a),av(none));F.push(LI(d>=0?'good':'bad','<b>'+esc(c)+'</b> is in '+a.length+' of our malls. Our kiosks there: '+LK(av(a))+' average gross, '+ap(a).toFixed(0)+'% covering their costs.'+(ap(a)<34&&av(a)>av(none)?' Sales here are above average, so the losses are rent, not competition.':'')+(c.includes('MYOP')?SG('MYOP sells the blend-your-own experience; we win on many brands to try in one place. Say that at the counter.'):c.includes('Ajmal')?SG('Ajmal wins on oud heritage; put Oud Legacy Jannat on skin first when a customer asks for oud.'):'')));});
+ F.push(LI('watch','<b>Reviews are the gap I can measure:</b> we have none on Google, MYOP has about 1 lakh.'+SG('Ask every buyer for a review at billing, starting with the kiosks in a competitor\'s mall.')));
+ F.push(LI('watch','<b>The brands we stock sell the same bottles online.</b> Our edge is smelling it on skin first and a person to guide you.'+SG('Never compete on price at the counter; invite them to try.')));
+ $('maBrief').innerHTML=F.join('');
+ $('maAsk').innerHTML=LI('','Perfume Point: where they are and how they price. Counter staff in those malls will know.')+LI('','"Where we beat them" for each competitor, in the words of the counter staff (2 lines per kiosk on WhatsApp is enough).')+LI('','Which competitors are in the malls I have not mapped yet. Edit <code>comp</code> in pipeline/store_master.json.');
+ $('maRepT').textContent='My last full report'+(TM.ma?' ('+TM.ma.date+')':'');$('maRep').innerHTML=md(TM.ma&&TM.ma.md);}
+
+function cosParse(){const src=(TM.cos&&TM.cos.md)||'';const secs=src.split(/\n(?=## )/).slice(1).map(x=>{const t=x.match(/^## (.*)/)[1];return{t,body:x.replace(/^## .*\n/,'')};});
+ const plan=secs.filter(x=>/^(Week|Month) \d/.test(x.t)).map(x=>{const items=[];let cur=null;x.body.split('\n').forEach(l=>{const m=l.match(/^(\d+)\.\s+\*\*(.+?)\*\*\s*(.*)/);if(m){cur={id:x.t.split(' (')[0]+'|'+m[2],title:m[2],text:m[3],sub:[]};items.push(cur);}else if(cur&&/^\s+[-*]\s/.test(l))cur.sub.push(l.trim().replace(/^[-*]\s+/,''));});return{t:x.t,items};});
+ const ws=(src.match(/Window:\s*\w+\s+(\d+\s+\w+\s+\d{4})/)||[])[1];return{secs,plan,start:ws?new Date(ws):null};}
+const cosDone=id=>{try{return localStorage.getItem('cos|'+id)==='1';}catch(e){return false;}};
+function renderCOS(){const P_=cosParse();const R=lastRows(D.stores,LAST),RA=R.filter(r=>r.s.brand==='All Scents');
+ $('cosHead').innerHTML=empHead('CS','Chief of Staff','Owns the 90-day plan: one goal, who does what each week, and what slips if it doesn\'t happen.','Reads every teammate\'s work, picks the one thing that matters most, and keeps the plan honest against the live numbers below.',TM.cos);
+ if(!TM.cos){$('cosPlan').innerHTML='<p class="hint">No 90-day plan yet. Ask Captain to write one (my-work/captain).</p>';return;}
+ const goal=mdSec(TM.cos.md,'The 90-day goal');$('cosGoal').innerHTML='<div class="hint">The 90-day goal</div>'+md(goal.split('\n|')[0]);
+ const tb=goal.split('\n').filter(l=>/^\|/.test(l)&&!/^\|[\s\-:|]+\|\s*$/.test(l)).map(r=>r.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+ const be=R.filter(r=>r.g>=r.be).length,upt=weekUPT(),oud=oudShare(LAST);
+ const live=k=>{k=k.toLowerCase();
+  if(/break-even/.test(k))return be+' of '+R.length+' <span class="hint">'+LAST+' month</span>';
+  if(/average bill/.test(k))return L(D.week.this.aov)+' <span class="hint">last 7 days</span>';
+  if(/bottles per bill/.test(k))return upt?upt.toFixed(2)+' <span class="hint">last 7 days</span>':'–';
+  if(/oud legacy/.test(k))return oud!=null?(oud*100).toFixed(1)+'% <span class="hint">'+LAST+'</span>':'–';
+  if(/all scents kiosk cm2/.test(k))return '<span class="'+cls(sum(RA,r=>r.cm2))+'">'+SK(sum(RA,r=>r.cm2))+'</span> <span class="hint">'+LAST+', CM1 '+rateLab()+'</span>';
+  if(/mink cm2/.test(k))return '<span class="hint">Kiosks only: </span><span class="'+cls(sum(R,r=>r.cm2))+'">'+SK(sum(R,r=>r.cm2))+'</span> <span class="hint">'+LAST+'. Mink CM2 also carries head-office costs, which are not in this data.</span>';
+  if(/opt-in/.test(k))return '0 <span class="hint">none recorded</span>';
+  return '<span class="hint">not tracked here yet</span>';};
+ $('cosScore').innerHTML=tb.length?'<thead><tr><th>'+esc(tb[0][0])+'</th><th>At plan start</th><th>Live now</th><th>Day 90 target</th></tr></thead><tbody>'+tb.slice(1).map(r=>'<tr><td>'+mdI(r[0])+'</td><td>'+mdI(r[1]||'')+'</td><td>'+live(r[0])+'</td><td><b>'+mdI(r[2]||'')+'</b></td></tr>').join('')+'</tbody>':'';
+ const today=new Date();const wkNo=P_.start?Math.floor((today-P_.start)/864e5/7)+1:1;
+ const curSec=P_.plan.find(x=>{const m=x.t.match(/^(Week|Month) (\d+)/);const n=+m[2];return m[1]==='Week'?n===wkNo:(n===2?wkNo>=5&&wkNo<=9:n===3?wkNo>=10:false);})||P_.plan[0];
+ const item=(it,sec)=>'<div class="pitem'+(cosDone(it.id)?' done':'')+'"><label><input type="checkbox" data-id="'+esc(it.id)+'"'+(cosDone(it.id)?' checked':'')+'> <b>'+mdI(it.title)+'</b></label>'+(it.text?' <span>'+mdI(it.text)+'</span>':'')+(it.sub.length?'<ul>'+it.sub.map(x=>'<li>'+mdI(x)+'</li>').join('')+'</ul>':'')+'</div>';
+ const all=P_.plan.flatMap(x=>x.items),dn_=all.filter(x=>cosDone(x.id)).length;
+ $('cosProg').textContent=dn_+' of '+all.length+' done';
+ $('cosNowT').innerHTML='This week: '+esc(curSec?curSec.t:'')+(P_.start?' <span class="hint">plan week '+wkNo+' of 13</span>':'');
+ $('cosNow').innerHTML=curSec?curSec.items.filter(x=>!cosDone(x.id)).map(x=>item(x)).join('')||'<p class="hint">Everything for this week is ticked off.</p>':'';
+ $('cosPlan').innerHTML=P_.plan.map(x=>{const d=x.items.filter(i=>cosDone(i.id)).length;return '<details class="psec"'+(x===curSec?' open':'')+'><summary><b>'+esc(x.t)+'</b> <span class="hint">'+d+' of '+x.items.length+' done</span>'+(x===curSec?' <span class="tag mtd">now</span>':'')+'</summary>'+x.items.map(i=>item(i)).join('')+'</details>';}).join('');
+ $('cosWhy').innerHTML=md(mdSec(TM.cos.md,'The cross-cutting recommendation'))+'<h4>What the plan could not cover</h4>'+md(mdSec(TM.cos.md,'What I could not synthesise'));
+ $('cosRepT').textContent='The full plan document ('+TM.cos.date+')';$('cosRep').innerHTML=md(TM.cos.md);}
+document.addEventListener('change',e=>{const c=e.target.closest('#tab-cos input[type=checkbox][data-id]');if(!c)return;try{localStorage.setItem('cos|'+c.dataset.id,c.checked?'1':'0');}catch(_){}renderCOS();});
+function renderTeam(){renderGA();renderRM();renderMA();renderCOS();}
+
 /* ---------- INSIGHTS ---------- */
 function renderIns(){
  const wEnd=WIN[WIN.length-1];
@@ -927,7 +1105,7 @@ function renderRep(){const st=S().filter(s=>s.pos);const w=D.week;
 /* ---------- SOURCES ---------- */
 $('sTable').innerHTML='<tr><th>Input</th><th>File</th><th>Saved</th><th>Used for</th></tr>'+Object.entries(D.sources).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td>'+(v?esc(v[0]):'<span class="hint">not used this build</span>')+'</td><td>'+(v?esc(v[1]):'')+'</td><td>'+(v?esc(v[2]):'Download "Export Excel" from allscents.themink.cloud/sales (By Location, All time) to add it')+'</td></tr>').join('');
 
-function render(){renderOv();drawPnl();renderMix();renderCoh();renderPay();renderIns();renderRep();}
+function render(){renderOv();drawPnl();renderMix();renderCoh();renderPay();renderIns();renderRep();renderTeam();}
 render();
 const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:'ov');
 })();
