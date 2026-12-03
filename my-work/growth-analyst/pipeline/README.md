@@ -12,6 +12,7 @@ PYTHONIOENCODING=utf-8 python -W ignore refresh.py --site X   # also use a site 
 | `refresh.py` | Reads MIS + POS CSV + All Shades MIS (+ site export), computes everything, writes `../dashboard.html` and `../data/dashboard-data.json`, archives the old page |
 | `template.html` | The page design and all chart/table logic. Data is injected at `/*DATA*/null` |
 | `store_master.json` | Exclusions, POS-login → MIS-name map, city/region, competitors. Edit this, not the code |
+| `../kiosk-sizes.xlsx` | Kiosk floor sizes from the fit-out invoices, matched to dashboard kiosks (Exact / Probable / Missing). Sq ft from here is copied into `kiosk_master.xlsx` |
 | `kiosk_master.xlsx` | One row per kiosk: City, Region, ASM, Sq ft, Opened. Fill ASM and Sq ft here; they drive the region/city/ASM filters and sales per sq ft. City and Region here override `store_master.json`. New kiosks are added automatically on refresh |
 | `refresh-dashboard.SKILL.md` | The skill. Copy to `.claude/skills/refresh-dashboard/SKILL.md` |
 | `legacy/` | The 2 Dec scripts the previous dashboard was built with (reference only) |
