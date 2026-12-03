@@ -472,13 +472,13 @@ for s in stores.values():
 
 # ---------------------------------------------------------------- kiosk master (sq ft, ASM, city, region)
 KM = os.path.join(HERE, 'kiosk_master.xlsx')
-KM_COLS = ['Kiosk', 'Brand', 'POS login', 'City', 'Region', 'ASM', 'Sq ft', 'Opened', 'Notes']
+KM_COLS = ['Kiosk', 'Brand', 'POS login', 'City', 'Region', 'ASM', 'Sq ft', 'Opened', 'Notes', 'Fit-out cost (₹)']
 inv_alias = {v: k for k, v in alias.items()}
 km = {}
 if os.path.exists(KM):
     for r in list(openpyxl.load_workbook(KM, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))[1:]:
         if r and r[0]:
-            km[str(r[0]).strip()] = dict(zip(KM_COLS, list(r) + [None] * 9))
+            km[str(r[0]).strip()] = dict(zip(KM_COLS, list(r) + [None] * 10))
 missing = [s for s in stores.values() if s['name'] not in km]
 if missing:
     try:
@@ -515,12 +515,16 @@ for s in stores.values():
         s['region'] = str(row['Region']).strip()
     s['asm'] = str(row['ASM']).strip() if row.get('ASM') else None
     s['sqft'] = num(row.get('Sq ft')) or None
+    s['capex'] = num(row.get('Fit-out cost (₹)')) or None
     s['comp'] = CFG['competitors'].get(s['name'])
     s.pop('plan', None)
     s['m'] = {k: s['m'][k] for k in months if k in s['m']}
 unmapped = [s['name'] for s in stores.values() if s['region'] == 'Unmapped' and s['city'] != 'Pop-up']
 nosq = [s['name'] for s in stores.values() if not s['sqft']]
 noasm = [s['name'] for s in stores.values() if not s['asm']]
+nocap = [s['name'] for s in stores.values() if not s.get('capex')]
+if nocap:
+    warn.append('Fit-out cost missing for %s, so payback is blank there. Add it in the Fit-out cost column of pipeline/kiosk_master.xlsx.' % ', '.join(sorted(nocap)))
 # ---------------------------------------------------------------- product mix output
 def login_kiosk(login):
     c = canon(login)
