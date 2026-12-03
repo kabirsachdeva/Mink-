@@ -17,7 +17,7 @@ Scope is fixed: **All Scents, All Shades, All Bling kiosks only.** Mini counters
 | `Sales Data Official_rows*.csv` | Downloads | Every POS bill: weekly view, counter metrics, gross after the MIS |
 | `pipeline/kiosk_master.xlsx` | repo | ASM, Sq ft, City, Region per kiosk (filters and sales per sq ft). New kiosks get appended with ASM and Sq ft blank; ask Kabir to fill them |
 | `all-shades/AllShades_MIS.xlsx` | repo | All Shades costs (sheet `Monthly Data`) |
-| Site export (optional) | Downloads | allscents.themink.cloud/sales → All time → By Location → Export Excel. Gross by location × month for months the MIS doesn't have |
+| Cloud sales exports | `Downloads/cloud-sales/` (`scents.xlsx`, `bling.xlsx`, `shades.xlsx`) | **The sales source of truth** (Kabir, 3 Dec 2026: "the cloud sales are the actual sales"). allscents.themink.cloud/sales → brand switcher → All time → By Location → Export Excel, once per store brand. P&L gross and Shades payouts use these; the MIS gives costs only |
 
 ## Steps
 
@@ -26,12 +26,12 @@ Scope is fixed: **All Scents, All Shades, All Bling kiosks only.** Mini counters
 2. **Get fresh sales from the site.** Kabir gave a standing OK for this one download on 3 Dec 2026 ("yes download the excel export each refresh"). It covers only the Sales → All time → By Location "Export Excel" file from allscents.themink.cloud. Any other download still needs his OK. In the report, name the file and its source. Steps:
    - Load the Claude in Chrome tools in one ToolSearch call (tabs_context_mcp, tabs_create_mcp, navigate, computer, find, read_page, tabs_close_mcp).
    - Open a **new tab** on `https://allscents.themink.cloud/sales`. Kabir is normally signed in; if a login page shows, ask him to sign in. Never type a password.
-   - Date picker → **All time** → Apply. View → **By Location**. Click **Export Excel**. Wait for the download.
+   - For each store brand (top-right switcher: **All Scents**, **All Bling**, **All Shades**): wait until the page finishes loading, then Date picker → **All time** → Apply (switching brand resets the dates). View → **By Location**. Click **Export Excel**. The file saves as `AllScents_Sales_location_<from>-<to>.xlsx` whatever the brand, so move it straight away to `Downloads/cloud-sales/scents.xlsx`, `bling.xlsx` or `shades.xlsx`.
    - Close the tab you opened.
    - Don't read page scripts, network calls or storage to pull data another way, and never look for keys or tokens.
    - If he says no, or the site fails, carry on with the files already in Downloads and say so.
 
-   The site export only adds gross by month. The weekly view and counter metrics need the POS CSV: if it is stale, ask Kabir for a fresh `Sales Data Official_rows` CSV. The pipeline warns when an `.xlsx` copy is newer than the CSV.
+   The cloud exports give sales by kiosk and month only. The weekly view and counter metrics need the POS CSV: if it is stale, ask Kabir for a fresh `Sales Data Official_rows` CSV. The pipeline warns when an `.xlsx` copy is newer than the CSV.
 
 3. **Costs after the MIS (Kabir's rule, 3 Dec 2026):** "repeat last month's costs, mark them estimated and not a fresh MIS given". For every month after the newest month in the MIS `Stores Data` sheet, the pipeline reuses each kiosk's last MIS rent, staff, logistics, electricity and billing. Those months are marked estimated in the P&L table, the kiosk statement and the CSV, and the page notes "Costs estimated: repeating <month> MIS costs, no newer MIS file given". A newer `TheMink_MIS_*.xlsx` in Downloads is still picked up automatically on each run. Mention the estimate in the report.
 

@@ -6,7 +6,7 @@ Inputs (newest file wins, all auto-found):
   Downloads/TheMink_MIS_*.xlsx            -> rent, staff, other costs + official monthly gross ('Stores Data')
   Downloads/Sales Data Official_rows*.csv -> POS bills (weekly view, counter metrics, gross after the MIS)
   all-shades/AllShades_MIS.xlsx           -> All Shades costs ('Monthly Data')
-  optional site export (allscents.themink.cloud/sales, By Location, Export Excel), passed with --site
+  Downloads/cloud-sales/*.xlsx              -> SALES (source of truth): allscents.themink.cloud/sales, All time, By Location, Export Excel, one per store brand
     or auto-found in Downloads -> gross by location x month for months the MIS does not cover yet
 
 Rules: net = gross / 1.18; CM1 = rate x net (55% MIS flat, 53% toggle); CM2 = CM1 - OPEX.
@@ -271,51 +271,72 @@ for k, s in stores.items():
     if not s['open'] and k in first_bill:
         s['open'] = first_bill[k].isoformat()
 
-# ---------------------------------------------------------------- site export (optional)
-site_f = args.site
-if not site_f:
-    for f in sorted(glob.glob(os.path.join(DL, '*.xlsx')), key=os.path.getmtime, reverse=True)[:8]:
-        b = os.path.basename(f)
-        if b.startswith(('TheMink_MIS', 'Sales Data Official', 'AllScents_Sales_overall', '~$')):
-            continue
-        if os.path.getmtime(f) < os.path.getmtime(pos_f) - 86400 * 7:
-            break
-        try:
-            r0 = next(openpyxl.load_workbook(f, read_only=True).worksheets[0].iter_rows(max_row=3, values_only=True))
-        except Exception:
-            continue
-        if sum(1 for x in r0 if isinstance(x, str) and re.match(r"^[A-Z][a-z]{2}[ \-']+'?\d{2}", x.strip())) >= 3:
-            site_f = f
-            break
-
+# ---------------------------------------------------------------- cloud sales (source of truth for sales)
+# allscents.themink.cloud/sales -> All time -> By Location -> Export Excel, once per store brand
+# (All Scents, All Bling, All Shades). Files go in Downloads/cloud-sales/ (or anywhere in Downloads).
+# Each location's latest file wins; locations that map to the same kiosk are added up.
 MRE = re.compile(r"^([A-Z][a-z]{2})[ \-']+'?(\d{2,4})$")
-site = {}
-if site_f:
-    ws = openpyxl.load_workbook(site_f, read_only=True, data_only=True).worksheets[0]
-    hdr = None
-    for r in ws.iter_rows(values_only=True):
-        if hdr is None:
-            ks = []
-            for x in r:
-                mm = MRE.match(str(x).strip()) if isinstance(x, str) else None
-                if hasattr(x, 'month'):
-                    ks.append(mkey(x))
-                elif mm and mm.group(1) in MON:
-                    ks.append('%s-%s' % (mm.group(1), mm.group(2)[-2:]))
-                else:
-                    ks.append(None)
-            if sum(1 for k in ks if k) >= 3:
-                hdr = ks
+CLOUD_DIR = os.path.join(DL, 'cloud-sales')
+
+
+def mhdr(row):
+    ks = []
+    for x in row:
+        mm = MRE.match(str(x).strip()) if isinstance(x, str) else None
+        ks.append(mkey(x) if hasattr(x, 'month') else '%s-%s' % (mm.group(1), mm.group(2)[-2:]) if mm and mm.group(1) in MON else None)
+    return ks
+
+
+cand = ([args.site] if args.site else []) + glob.glob(os.path.join(CLOUD_DIR, '*.xlsx')) + glob.glob(os.path.join(DL, 'AllScents_Sales_location_*.xlsx'))
+cloud_loc, cloud_lb, cloud_files = {}, {}, []   # location -> {month: value}; (location, brand) -> {month: value}
+for f in sorted(set(cand), key=os.path.getmtime):
+    try:
+        wb_ = openpyxl.load_workbook(f, read_only=True, data_only=True)
+    except Exception:
+        continue
+    if 'Location Summary' not in wb_.sheetnames:
+        continue
+    rows_ = list(wb_['Location Summary'].iter_rows(values_only=True))
+    h_ = next((r for r in rows_ if r and len(r) > 1 and r[1] == 'Location'), None)
+    if not h_:
+        continue
+    ks = mhdr(h_)
+    got = 0
+    for r in rows_[rows_.index(h_) + 1:]:
+        if not r or not r[1] or str(r[1]).strip().upper() == 'TOTAL':
             continue
-        if not r or not r[0] or str(r[0]).strip().lower().startswith('total'):
-            continue
-        c = canon(str(r[0]).strip())
-        if c in stores:
-            for i, k in enumerate(hdr):
-                if k and i < len(r) and num(r[i]) > 0:
-                    site[(c, k)] = num(r[i])
-    if not site:
-        warn.append('Site export %s found but no rows matched. Check its layout.' % os.path.basename(site_f))
+        cloud_loc[str(r[1]).strip()] = {k: num(r[n]) for n, k in enumerate(ks) if k and n < len(r)}
+        got += 1
+    if 'Store x Brand' in wb_.sheetnames:
+        sb = list(wb_['Store x Brand'].iter_rows(values_only=True))
+        if len(sb) > 2:
+            brands_, lastb = [], None
+            for x in sb[0]:
+                lastb = x if x not in (None, '') else lastb
+                brands_.append(lastb)
+            ks2 = mhdr(sb[1])
+            for r in sb[2:]:
+                if not r or not r[0] or str(r[0]).strip().lower() == 'total':
+                    continue
+                for n, k in enumerate(ks2):
+                    if k and n < len(r) and brands_[n] and brands_[n] != 'Total':
+                        cloud_lb.setdefault((str(r[0]).strip(), mix_brand({'Brand Name': brands_[n], 'Product Category': ''})), {})[k] = num(r[n])
+    if got:
+        cloud_files.append(f)
+site = collections.defaultdict(float)   # (kiosk, month) -> cloud gross
+for loc, ms in cloud_loc.items():
+    c = canon(loc)
+    if c in stores:
+        for k, v in ms.items():
+            site[(c, k)] += v
+site_f = cloud_files[-1] if cloud_files else None
+if not cloud_files:
+    warn.append('No cloud sales export found, so sales come from the POS export. Export By Location (All time) from allscents.themink.cloud/sales for each store brand into Downloads/cloud-sales.')
+else:
+    covered = {stores[k]['brand'] for (k, _) in site}
+    miss = [b for b in CFG['brands'] if b not in covered]
+    if miss:
+        warn.append('Cloud sales export missing for: %s. Those kiosks use the POS export.' % ', '.join(miss))
 
 # ---------------------------------------------------------------- month grid
 cur = pos_end
@@ -327,17 +348,19 @@ while d <= dt.date(cur.year, cur.month, 1):
 cur_key = mkey(cur)
 days_in_cur = calendar.monthrange(cur.year, cur.month)[1]
 cur_days = last_full_day.day if mkey(last_full_day) == cur_key else 0
-# Sales come from the POS (the same bills as allscents.themink.cloud/sales); the MIS only gives costs.
+# Sales come from the cloud (allscents.themink.cloud/sales), else the POS export; the MIS only gives costs.
 # MIS gross is kept as 'misg' for the cross-check. Months before the POS starts keep the MIS gross.
 pos_from = mkey(min(o['d'] for o in O))
-n_pos_g = 0
 for s_ in stores.values():
     for k, e in s_['m'].items():
         if k == cur_key or kdate(k) <= kdate(pos_from):
             continue
-        g = pos_m.get((s_['name'], k), 0)
+        if (s_['name'], k) in site and site[(s_['name'], k)] > 0:
+            g, src_ = site[(s_['name'], k)], 'Cloud'
+        else:
+            g, src_ = pos_m.get((s_['name'], k), 0), 'POS'
         if g > 0:
-            e['misg'] = e['v'][0]; e['v'][0] = round(g); e['src'] = 'POS'; n_pos_g += 1
+            e['misg'] = e['v'][0]; e['v'][0] = round(g); e['src'] = src_
 for s in stores.values():
     known = sorted(s['m'], key=kdate)
     base = s['m'][known[-1]]['v'][1:] if known else None
@@ -353,7 +376,7 @@ for s in stores.values():
             continue
         plan = s.get('plan', {}).get(k)
         costs = plan or base
-        src = 'Site' if (s['name'], k) in site and k != cur_key else 'POS'
+        src = 'Cloud' if site.get((s['name'], k)) and k != cur_key else 'POS'
         e = {'v': [round(g)] + (costs or [0] * 5), 'src': src}
         if not plan:
             e['est'] = 1
@@ -551,6 +574,11 @@ for (lg, mo, b), x in MIXB.items():
     kk = lk.get(lg)
     if kk in shade_k and mo in months:
         y = pay_sales[b][mo]; y[0] += x[0]; y[1] += x[1]
+for (loc, b), ms in cloud_lb.items():   # the cloud's value wins (units stay from the POS)
+    if canon(loc) in shade_k:
+        for mo, v in ms.items():
+            if mo in months and mo != cur_key:
+                pay_sales[b][mo][0] = v
 pay_sku = collections.defaultdict(lambda: [0.0, 0.0])
 for (lg, mo, name, b), x in MIXS.items():
     if lk.get(lg) in shade_k and mo in months:
@@ -582,7 +610,7 @@ data = {
     'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs to ' + mis_last + ' (sales come from the POS)'],
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
-                'Site export': [os.path.basename(site_f), fdate(site_f), 'gross by location after the MIS'] if site_f else None},
+                'Cloud sales': [', '.join(os.path.basename(f) for f in cloud_files), fdate(site_f), 'sales by kiosk and month (allscents.themink.cloud)'] if site_f else None},
     'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix, 'payouts': payouts,
 }
 age = (dt.date.today() - pos_end).days
