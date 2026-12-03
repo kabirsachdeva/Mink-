@@ -108,6 +108,9 @@ input[type=date]{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid 
 select:disabled{color:var(--faint)}
 table.pl th.misc,tr.miscrow td:first-child{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px}tr.miscrow{cursor:pointer}
 td.tot,th.tot{background:#fbf9f6;font-weight:650}
+.hb{display:inline-block;width:90px;height:9px;background:var(--soft);border-radius:2px;vertical-align:middle;margin-right:6px;overflow:hidden}.hb i{display:block;height:100%;border-radius:2px}
+table.mix td.heat{font-size:12.5px}
+table.pl tr.sel td{background:var(--accent-soft)}
 @media(max-width:640px){.wrap{padding:0 12px 40px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.filters .lbl{display:none}h2{font-size:20px}.lead{font-size:15.5px}.kpi .v{font-size:21px}header.top .fresh{margin-left:0}.card{padding:14px}}
 @media print{.bar,#tip{display:none}.tab[hidden]{display:block}body{background:#fff}}
 </style>
@@ -121,7 +124,7 @@ td.tot,th.tot{background:#fbf9f6;font-weight:650}
 <nav class="tabs" id="tabs"></nav>
 <div class="filters">
 <span class="lbl">Brand</span><div class="seg" id="fBrand"></div>
-<span class="lbl">CM1</span><div class="seg" id="fRate"><button data-v="0.55" class="on" title="MIS flat rate">55%</button><button data-v="0.53" title="True brand blend (Bla Bli Blu is 50%)">53%</button></div>
+<span class="lbl">CM1 margin</span><div class="seg" id="fRate"><button data-v="0.55" class="on" title="The flat 55% the MIS uses for every kiosk">MIS 55%</button><button data-v="0.53" title="The margin the actual brand mix earns">Real mix 53%</button></div>
 </div>
 </div></div>
 
@@ -179,6 +182,26 @@ td.tot,th.tot{background:#fbf9f6;font-weight:650}
 <li><b>Break-even gap:</b> gross minus the gross needed to cover the kiosk's own costs.</li>
 <li><b>Cumulative CM2:</b> all CM2 since the kiosk opened, up to the end of the period.</li></ul></details>
 <div class="card" id="pDetail" hidden></div>
+</section>
+
+<!-- ================= BRAND MIX ================= -->
+<section class="tab" id="tab-mix" hidden>
+<h2>Brand mix: what sells</h2>
+<p class="lead" id="xLead"></p>
+<div class="card pbar"><div class="prow"><span class="lbl">Months</span><select id="xFrom"></select> to <select id="xTo"></select>
+<span class="lbl" style="margin-left:12px">Kiosk</span><select id="xKiosk"></select>
+<span class="hint">Use the brand switch at the top for All Scents, All Bling or All Shades.</span></div></div>
+<div class="kpis" id="xKpis"></div>
+<div class="card"><h3>What the data says</h3><ul class="alerts" id="xFacts"></ul></div>
+<div class="card" style="padding:6px 6px 2px"><div class="scroll"><table id="xTable" class="pl mix"></table></div></div>
+<p class="note" id="xNote"></p>
+<div class="card"><h3>Share of sales by month <span class="hint">top 8 brands, last 12 months of the range. * = to date</span></h3><div class="scroll"><table id="xTrend" class="mix"></table></div></div>
+<div class="grid g2">
+<div class="card"><h3>Price per unit <span class="hint">what customers actually paid per bottle or piece</span></h3><table id="xBand" class="mix"></table></div>
+<div class="card"><h3>Perfume pack size</h3><table id="xPack" class="mix"></table></div>
+</div>
+<div class="card"><h3>Top products <input type="search" id="xFind" placeholder="Search product or brand" style="margin-left:10px"></h3><div class="scroll"><table id="xSku" class="mix"></table></div><p class="note" id="xSkuNote"></p></div>
+<div class="card"><h3>Mix by kiosk <span class="hint">lowest blended margin first. Click a kiosk to see only its mix</span></h3><div class="scroll"><table id="xKio" class="pl mix"></table></div></div>
 </section>
 
 <!-- ================= INSIGHTS ================= -->
@@ -312,7 +335,7 @@ td.tot,th.tot{background:#fbf9f6;font-weight:650}
 <li><b>Scope:</b> All Scents, All Shades and All Bling kiosks only. Mini counters, Estailo, Love &amp; More, Noise, the warehouse and test logins are left out.</li>
 <li><b>Gross:</b> the MIS figure where the MIS has it; after that, the site export (if downloaded) or the POS export.</li>
 <li><b>Costs:</b> the MIS. Months after the last MIS month reuse that month's costs and are marked <span class="tag est">est</span>. The current month is month-to-date, with costs cut to the days covered, marked <span class="tag mtd">MTD</span>.</li>
-<li><b>CM1:</b> 55% of net is the MIS flat rate. 53% is closer to the true brand blend. Free bottles are not in the MIS.</li>
+<li><b>CM1 margin switch (top right):</b> MIS 55% is the flat rate the MIS uses. Real mix is the margin the brands we actually sold earn (Bla Bli Blu 50%, IKYK 52.5%, Oud Legacy 60%, the rest 55%), worked out from the last 3 months of POS sales. Free bottles are not in the MIS.</li>
 <li><b>Returning customer:</b> a bill whose phone number billed before on an earlier day. Numbers used on more than 15 days are treated as staff or dummy numbers and ignored.</li></ul></div>
 <div class="card"><h3>How to refresh</h3><ol class="steps">
 <li>In Claude, type <b>refresh dashboard</b>.</li>
@@ -374,7 +397,7 @@ function spark(vals){const W=84,H=22;if(!vals.length)return '';const mx=Math.max
  return '<svg class="spark" width="'+W+'" height="'+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="#d9d2c7"/>'+vals.map((v,i)=>v==null?'':'<rect x="'+(i*bw+1)+'" width="'+Math.max(1,bw-2)+'" y="'+Math.min(y(v),y0)+'" height="'+Math.max(1,Math.abs(y(v)-y0))+'" rx="1.5" fill="'+(v<0?'var(--neg)':'var(--s1)')+'"/>').join('')+'</svg>';}
 
 /* ---------- shell ---------- */
-const TABS=[['ov','Overview'],['pnl','Kiosk P&L'],['ins','Insights'],['rep','Repeat & WhatsApp'],['del','Home delivery'],['src','Data & sources']];
+const TABS=[['ov','Overview'],['pnl','Kiosk P&L'],['mix','Brand mix'],['ins','Insights'],['rep','Repeat & WhatsApp'],['del','Home delivery'],['src','Data & sources']];
 $('tabs').innerHTML=TABS.map(t=>'<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
 const show=t=>{TABS.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);drawCharts();};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);scrollTo({top:0});}};
@@ -575,6 +598,89 @@ $('pCsv').onclick=()=>{const P=period();const cols=[['name','Kiosk'],['brand','B
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='kiosk-pnl-'+diso(P.a)+'-to-'+diso(P.be)+'.csv';document.body.appendChild(a);a.click();a.remove();};
 fillFilters();
 
+/* ---------- BRAND MIX ---------- */
+const X=D.mix,XB=X.brands,XK=X.kiosks,MG=X.margin||{},MDEF=MG._default||.55;
+const kBrand=Object.fromEntries(D.stores.map(s=>[s.name,s.brand]));
+const mgOf=b=>MG[b]!=null&&b[0]!=='_'?MG[b]:null;
+const mgUse=b=>mgOf(b)??MDEF;
+const mIdx=Object.fromEntries(M.map((m,i)=>[m,i]));
+let xKiosk='',xQ='';
+$('xFrom').innerHTML=$('xTo').innerHTML=M.map(m=>'<option value="'+m+'">'+m+(m===D.cur?' (to date)':'')+'</option>').join('');
+$('xFrom').value=FULL[Math.max(0,FULL.length-3)];$('xTo').value=LAST;
+function xRange(){let a=mIdx[$('xFrom').value],b=mIdx[$('xTo').value];if(b<a){const t=a;a=b;b=t;}const n=b-a+1;return{ms:M.slice(a,b+1),pm:M.slice(Math.max(0,a-n),a),n,lab:M[a]+(n>1?' to '+M[b]:'')};}
+const inScope=k=>{const nm=XK[k];return (BRAND==='all'||kBrand[nm]===BRAND)&&(!xKiosk||nm===xKiosk);};
+function brandAgg(ms){const set=new Set(ms),o={};X.b.forEach(r=>{if(!set.has(r[1])||!inScope(r[0]))return;const b=XB[r[2]];const x=o[b]||(o[b]={b,v:0,q:0,mrp:0,k:new Set()});x.v+=r[3];x.q+=r[4];x.mrp+=r[5];if(r[3]>0)x.k.add(r[0]);});return o;}
+function catAgg(rows,names,ms){const set=new Set(ms),o={};rows.forEach(r=>{if(!set.has(r[1])||!inScope(r[0]))return;const c=typeof r[2]==='number'?names[r[2]]:r[2];o[c]=(o[c]||0)+r[3];});return o;}
+function skuAgg(ms){const set=new Set(ms),o={};X.s.forEach(r=>{if(!set.has(r[1])||(BRAND!=='all'&&r[0]!==BRAND))return;const key=r[2]+'|'+r[3];const x=o[key]||(o[key]={n:X.skus[r[2]],b:XB[r[3]],v:0,q:0});x.v+=r[4];x.q+=r[5];});return o;}
+const pp=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+' pts';
+const hbar=(f,col)=>'<span class="hb"><i style="width:'+Math.max(0,Math.min(100,f*100)).toFixed(1)+'%;background:'+(col||'var(--s1)')+'"></i></span>';
+$('xFrom').onchange=$('xTo').onchange=()=>renderMix();
+$('xKiosk').onchange=()=>{xKiosk=$('xKiosk').value;renderMix();};
+$('xFind').oninput=()=>{xQ=$('xFind').value.trim().toLowerCase();renderMix();};
+function renderMix(){const R=xRange();
+ const ks=D.stores.filter(s=>BRAND==='all'||s.brand===BRAND).map(s=>s.name);if(xKiosk&&!ks.includes(xKiosk))xKiosk='';
+ $('xKiosk').innerHTML='<option value="">All kiosks</option>'+ks.map(k=>'<option'+(k===xKiosk?' selected':'')+'>'+esc(k)+'</option>').join('');
+ const cur=brandAgg(R.ms),prev=brandAgg(R.pm);const B=Object.values(cur).filter(x=>Math.abs(x.v)>=1).sort((a,b)=>b.v-a.v);
+ const T=sum(B,x=>x.v),TP=sum(Object.values(prev),x=>x.v),TQ=sum(B,x=>x.q),TM=sum(B,x=>x.mrp);
+ const scope=(BRAND==='all'?'all three brands':BRAND)+(xKiosk?' at '+xKiosk:'');
+ if(!T){$('xLead').textContent='No sales for '+scope+' in '+R.lab+'.';['xKpis','xTable','xTrend','xSku','xBand','xPack','xKio','xFind2'].forEach(id=>{if($(id))$(id).innerHTML='';});$('xFacts').innerHTML='';return;}
+ B.forEach(x=>{const p=prev[x.b];x.sh=x.v/T*100;x.psh=p&&TP?p.v/TP*100:null;x.g=p&&p.v>0?pc(x.v,p.v):null;x.mg=mgUse(x.b);x.assumed=mgOf(x.b)==null;x.mv=x.v/1.18*x.mg;x.ppu=x.q>0?x.v/x.q:null;x.rm=x.mrp>0?x.v/x.mrp*100:null;});
+ const blend=sum(B,x=>x.mv)/(T/1.18),assumedSh=sum(B.filter(x=>x.assumed),x=>x.sh);
+ const own=B.find(x=>x.b==='Oud Legacy');const perMonth=1/R.n;
+ const skus=Object.values(skuAgg(R.ms)).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);const skuP=skuAgg(R.pm);const ST=sum(skus,x=>x.v)||1;
+ const top10=sum(skus.slice(0,10),x=>x.v)/ST*100;
+ /* lead + KPIs */
+ const lead=B[0],second=B[1];
+ $('xLead').innerHTML='In <b>'+esc(R.lab)+'</b>, <b>'+esc(lead.b)+'</b> sold the most for '+esc(scope)+': <b>'+lead.sh.toFixed(1)+'%</b> of '+LK(T)+(second?', then '+esc(second.b)+' at '+second.sh.toFixed(1)+'%':'')+'. '+(B.length>2?'The top two brands are '+(lead.sh+(second?second.sh:0)).toFixed(0)+'% of sales.':'');
+ const K=[['Sales',LK(T),TP?PS(pc(T,TP))+' vs '+esc(R.pm[0]||'')+(R.pm.length>1?'–'+esc(R.pm[R.pm.length-1]):''):''],['Units sold',Math.round(TQ).toLocaleString('en-IN'),LK(T/Math.max(1,TQ)).replace('₹','₹')+' a unit'],['Price realised vs MRP',TM?(T/TM*100).toFixed(0)+'%':'–','share of MRP actually paid'],
+  ['Blended margin',(blend*100).toFixed(1)+'%',(assumedSh>5?assumedSh.toFixed(0)+'% of sales at assumed 55%':'vs 55% in the MIS'),blend<.55?'down':''],
+  ['CM1 the MIS overstates',blend<.55?LK((.55-blend)*T/1.18*perMonth)+' / month':'–','55% flat vs this mix',blend<.55?'down':''],
+  ['Own brand (Oud Legacy)',own?own.sh.toFixed(1)+'%':'–',own&&own.psh!=null?pp(own.sh-own.psh)+' vs before':'60% margin'],['Top 10 products',top10.toFixed(0)+'%','of product sales']];
+ $('xKpis').innerHTML=K.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[3]||'')+'">'+k[1]+'</div><div class="d">'+(k[2]||'')+'</div></div>').join('');
+ /* brand table */
+ const mx=B[0].sh/100;const sixM=M.slice(Math.max(0,mIdx[R.ms[R.ms.length-1]]-5),mIdx[R.ms[R.ms.length-1]]+1);const byM=sixM.map(m=>brandAgg([m]));
+ $('xTable').innerHTML='<thead><tr><th>Brand</th><th class="num">Sales</th><th>Share</th><th class="num">Share change</th><th class="num">Growth</th><th class="num">Units</th><th class="num">₹ / unit</th><th class="num">% of MRP</th><th class="num">Our margin</th><th class="num">Margin ₹</th><th class="num">Kiosks</th><th>Sales, last 6 months</th></tr></thead><tbody>'+
+  B.map(x=>'<tr><td class="kn">'+esc(x.b)+'</td><td class="num">'+L(x.v)+'</td><td>'+hbar(x.sh/100/mx)+' '+x.sh.toFixed(1)+'%</td><td class="num '+cls(x.psh==null?null:x.sh-x.psh)+'">'+(x.psh==null?'new':pp(x.sh-x.psh))+'</td><td class="num '+cls(x.g)+'">'+PS(x.g)+'</td><td class="num">'+Math.round(x.q).toLocaleString('en-IN')+'</td><td class="num">'+L(x.ppu)+'</td><td class="num">'+(x.rm==null?'–':x.rm.toFixed(0)+'%')+'</td><td class="num">'+(x.mg*100).toFixed(1)+'%'+(x.assumed?' <span class="hint">assumed</span>':'')+'</td><td class="num">'+L(x.mv)+'</td><td class="num">'+x.k.size+'</td><td>'+spark(byM.map(o=>o[x.b]?o[x.b].v:0))+'</td></tr>').join('')+
+  '</tbody><tfoot><tr><td>Total</td><td class="num">'+L(T)+'</td><td></td><td></td><td class="num '+cls(TP?T-TP:null)+'">'+(TP?PS(pc(T,TP)):'–')+'</td><td class="num">'+Math.round(TQ).toLocaleString('en-IN')+'</td><td class="num">'+L(T/Math.max(1,TQ))+'</td><td class="num">'+(TM?(T/TM*100).toFixed(0)+'%':'–')+'</td><td class="num">'+(blend*100).toFixed(1)+'%</td><td class="num">'+L(sum(B,x=>x.mv))+'</td><td></td><td></td></tr></tfoot>';
+ /* share by month */
+ const TM12=M.slice(Math.max(0,mIdx[R.ms[R.ms.length-1]]-11),mIdx[R.ms[R.ms.length-1]]+1);const mm=TM12.map(m=>brandAgg([m]));const mt=mm.map(o=>sum(Object.values(o),x=>x.v));
+ const topB=B.slice(0,8).map(x=>x.b);
+ $('xTrend').innerHTML='<thead><tr><th>Brand</th>'+TM12.map(m=>'<th class="num">'+m+(m===D.cur?'*':'')+'</th>').join('')+'</tr></thead><tbody>'+topB.concat(['Other']).map(b=>'<tr><td>'+esc(b)+'</td>'+mm.map((o,i)=>{const v=b==='Other'?mt[i]-sum(topB,t=>o[t]?o[t].v:0):(o[b]?o[b].v:0);const f=mt[i]?v/mt[i]:0;return '<td class="num heat" style="background:rgba(37,125,224,'+(f*0.9).toFixed(3)+');color:'+(f>.4?'#fff':'inherit')+'">'+(mt[i]&&Math.abs(v)>=1?(f*100).toFixed(0)+'%':'')+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
+ /* products */
+ const sk=skus.filter(x=>!xQ||(x.n+' '+x.b).toLowerCase().includes(xQ)).slice(0,30);const smx=skus[0]?skus[0].v:1;
+ $('xSku').innerHTML='<thead><tr><th class="num">#</th><th>Product</th><th>Brand</th><th class="num">Sales</th><th>Share</th><th class="num">Units</th><th class="num">₹ / unit</th><th class="num">Growth</th></tr></thead><tbody>'+sk.map(x=>{const p=skuP[X.skus.indexOf(x.n)+'|'+XB.indexOf(x.b)];const g=p&&p.v>0?pc(x.v,p.v):null;return '<tr><td class="num">'+(skus.indexOf(x)+1)+'</td><td>'+esc(x.n)+'</td><td>'+esc(x.b)+'</td><td class="num">'+L(x.v)+'</td><td>'+hbar(x.v/smx)+' '+(x.v/ST*100).toFixed(1)+'%</td><td class="num">'+Math.round(x.q).toLocaleString('en-IN')+'</td><td class="num">'+L(x.q>0?x.v/x.q:null)+'</td><td class="num '+cls(g)+'">'+(p?PS(g):'new')+'</td></tr>';}).join('')+'</tbody>';
+ $('xSkuNote').textContent=(xKiosk?'Products are for every '+(kBrand[xKiosk]||'')+' kiosk, not just '+xKiosk+'. ':'')+'Top 250 products per brand are kept; shares are of those.';
+ /* price band, pack */
+ const split=(id,rows,names,order)=>{const c=catAgg(rows,names,R.ms),p=catAgg(rows,names,R.pm);const t=sum(Object.values(c)),tp=sum(Object.values(p));const ks=order.filter(k=>c[k]);const m=Math.max(...ks.map(k=>c[k]/t));
+  $(id).innerHTML=ks.length?'<thead><tr><th></th><th>Share of sales</th><th class="num">Sales</th><th class="num">Change</th></tr></thead><tbody>'+ks.map(k=>{const f=c[k]/t,pf=tp&&p[k]?p[k]/tp:null;return '<tr><td>'+esc(k)+'</td><td>'+hbar(f/m)+' '+(f*100).toFixed(1)+'%</td><td class="num">'+LK(c[k])+'</td><td class="num '+cls(pf==null?null:f-pf)+'">'+(pf==null?'–':pp((f-pf)*100))+'</td></tr>';}).join('')+'</tbody>':'<tbody><tr><td class="hint">No perfume sales in this selection.</td></tr></tbody>';return{c,p,t,tp};};
+ const BD=split('xBand',X.band,X.bands,X.bands),PK=split('xPack',X.pack,X.packs,X.packs);
+ /* kiosk mix */
+ const kk={};X.b.forEach(r=>{if(!R.ms.includes(r[1]))return;const nm=XK[r[0]];if(BRAND!=='all'&&kBrand[nm]!==BRAND)return;const o=kk[nm]||(kk[nm]={n:nm,v:0,mv:0,b:{}});const b=XB[r[2]];o.v+=r[3];o.mv+=r[3]/1.18*mgUse(b);o.b[b]=(o.b[b]||0)+r[3];});
+ const KR=Object.values(kk).filter(o=>o.v>0);KR.forEach(o=>{o.bl=o.mv/(o.v/1.18);o.top=Object.entries(o.b).sort((a,b)=>b[1]-a[1])[0][0];});
+ const net=sum(KR,o=>o.mv)/(sum(KR,o=>o.v)/1.18);KR.forEach(o=>o.gap=(o.bl-net)*o.v/1.18/R.n);KR.sort((a,b)=>a.bl-b.bl);
+ const kb=B.slice(0,4).map(x=>x.b);
+ $('xKio').innerHTML='<thead><tr><th>Kiosk</th><th class="num">Sales / month</th>'+kb.map(b=>'<th class="num">'+esc(b)+'</th>').join('')+'<th class="num">Blended margin</th><th class="num">CM1 vs network mix / month</th></tr></thead><tbody>'+KR.map(o=>'<tr data-k="'+esc(o.n)+'"'+(o.n===xKiosk?' class="sel"':'')+'><td class="kn">'+esc(o.n)+'</td><td class="num">'+L(o.v/R.n)+'</td>'+kb.map(b=>'<td class="num">'+((o.b[b]||0)/o.v*100).toFixed(0)+'%</td>').join('')+'<td class="num">'+(o.bl*100).toFixed(1)+'%</td><td class="num '+cls(o.gap)+'">'+SK(o.gap)+'</td></tr>').join('')+'</tbody>';
+ /* findings */
+ const F=[];const big=B.filter(x=>x.psh!=null&&x.sh>=1);
+ const up=big.slice().sort((a,b)=>(b.sh-b.psh)-(a.sh-a.psh))[0],dn=big.slice().sort((a,b)=>(a.sh-a.psh)-(b.sh-b.psh))[0];
+ if(R.pm.length&&up&&up.sh-up.psh>=0.3)F.push(['i','<b>'+esc(up.b)+' is gaining:</b> '+up.psh.toFixed(1)+'% → '+up.sh.toFixed(1)+'% of sales vs '+esc(R.pm[0])+(R.pm.length>1?'–'+esc(R.pm[R.pm.length-1]):'')+(up.g!=null?' (sales '+PS(up.g)+')':'')+'.']);
+ if(R.pm.length&&dn&&dn.sh-dn.psh<=-0.3)F.push(['a','<b>'+esc(dn.b)+' is losing share:</b> '+dn.psh.toFixed(1)+'% → '+dn.sh.toFixed(1)+'%'+(dn.g!=null?' (sales '+PS(dn.g)+')':'')+'.']);
+ if(blend<.549)F.push(['r','<b>The real margin is '+(blend*100).toFixed(1)+'%, not 55%.</b> At this mix the MIS overstates CM1 by about '+LK((.55-blend)*T/1.18*perMonth)+' a month'+(xKiosk?'':' across these kiosks')+'. Use the CM1 switch at the top to see P&L at the real mix.']);
+ const bbb=B.find(x=>x.b==='Bla Bli Blu');
+ if(own&&bbb){const shift=T/1.18*0.01*(mgUse('Oud Legacy')-mgUse('Bla Bli Blu'))*perMonth;F.push(['i','<b>Mix is a lever:</b> every 1 point of sales moved from Bla Bli Blu ('+(mgUse('Bla Bli Blu')*100).toFixed(0)+'% margin) to Oud Legacy ('+(mgUse('Oud Legacy')*100).toFixed(0)+'%) adds about '+L(shift)+' CM1 a month. Oud Legacy is '+own.sh.toFixed(1)+'% today'+(own.psh!=null?' ('+pp(own.sh-own.psh)+')':'')+' at '+L(own.ppu)+' a bottle vs '+L(bbb.ppu)+'.']);}
+ if(TM&&TP){const pr=sum(Object.values(prev),x=>x.mrp);if(pr){const a=T/TM*100,b=TP/pr*100;if(Math.abs(a-b)>=1)F.push([a<b?'a':'i','<b>Customers are paying '+a.toFixed(0)+'% of MRP</b>, '+(a<b?'down':'up')+' from '+b.toFixed(0)+'%. '+(a<b?'More multi-buy or deeper offers are eating into price.':'Fewer heavy discounts.')]);}}
+ if(PK.t&&PK.c['50 ml']&&PK.c['100 ml'])F.push(['i','<b>Pack size:</b> 50 ml is '+(PK.c['50 ml']/PK.t*100).toFixed(0)+'% and 100 ml '+(PK.c['100 ml']/PK.t*100).toFixed(0)+'% of perfume sales'+(PK.c['Gift set / combo']?'; gift sets and combos '+(PK.c['Gift set / combo']/PK.t*100).toFixed(0)+'%':'')+'.']);
+ if(skus.length>=10)F.push([top10>=50?'a':'i','<b>Top 10 products are '+top10.toFixed(0)+'% of sales</b>'+(top10>=50?': keep these in stock at every kiosk, a stock-out here costs more than anywhere else.':'.')+' #1 is '+esc(skus[0].n)+' ('+esc(skus[0].b)+').']);
+ if(KR.length>3&&!xKiosk){const w=KR[0];F.push(['a','<b>Lowest-margin mix: '+esc(w.n)+'</b> at '+(w.bl*100).toFixed(1)+'% ('+esc(w.top)+' is '+((w.b[w.top]||0)/w.v*100).toFixed(0)+'% of its sales). Bringing it to the network mix is worth '+L(-w.gap)+' a month.']);}
+ const newB=B.filter(x=>x.psh==null&&R.pm.length&&x.v>0);if(newB.length)F.push(['i','<b>New in this period:</b> '+newB.slice(0,4).map(x=>esc(x.b)+' ('+LK(x.v)+')').join(', ')+'.']);
+ $('xFacts').innerHTML=F.map(f=>'<li><span class="dot '+f[0]+'">'+(f[0]==='r'?'!':f[0]==='a'?'·':'i')+'</span><span>'+f[1]+'</span></li>').join('');
+ $('xNote').innerHTML='Sales are POS bill values incl. GST, after returns. Margin ₹ = sales ÷ 1.18 × our margin. Margins from CLAUDE.md'+(assumedSh>0.5?'; brands without a known margin use 55% (marked assumed), add theirs in pipeline/store_master.json':'')+'. '+(R.ms.includes(D.cur)?D.cur+' is to date. ':'')+'Change compares with the '+R.n+' month'+(R.n>1?'s':'')+' just before.';
+}
+$('xKio').onclick=e=>{const tr=e.target.closest('tbody tr');if(!tr)return;xKiosk=xKiosk===tr.dataset.k?'':tr.dataset.k;renderMix();$('tab-mix').scrollIntoView({behavior:'smooth'});};
+/* real-mix CM1 rate for the switch at the top: last 3 full months, every kiosk */
+(function(){const ms=new Set(FULL.slice(-3));let v=0,mv=0;X.b.forEach(r=>{if(!ms.has(r[1]))return;v+=r[3];mv+=r[3]*mgUse(XB[r[2]]);});
+ if(v>0){const r=Math.round(mv/v*1000)/1000;const b=$('fRate').children[1];b.dataset.v=r;b.textContent='Real mix '+(r*100).toFixed(1)+'%';b.title='CM1 at the margin this brand mix actually earns ('+[...ms][0]+' to '+[...ms][2]+'): Bla Bli Blu 50%, Oud Legacy 60%, Fraganote 55%...';}})();
+
 /* ---------- INSIGHTS ---------- */
 function renderIns(){
  const wEnd=WIN[WIN.length-1];
@@ -631,7 +737,7 @@ function renderIns(){
  const diff=S().map(s=>{const v=s.m[wEnd],pg=s.posg&&s.posg[wEnd];return v&&v.src==='MIS'&&pg?{s,mis:v.v[0],pos:pg,d:pg/v.v[0]-1}:null;}).filter(x=>x&&Math.abs(x.d)>.1&&Math.abs(x.pos-x.mis)>20000).sort((a,b)=>Math.abs(b.pos-b.mis)-Math.abs(a.pos-a.mis));
  $('iData').innerHTML='<ul>'+(late.length?'<li><b>Bills keyed late at '+late.length+' kiosk'+(late.length>1?'s':'')+':</b> '+late.sort((a,b)=>a.logged-b.logged).map(x=>esc(x.name)+' ('+x.logged.toFixed(0)+'% of days)').join('; ')+'. Daily sales are being entered in batches. That hides real days, breaks the WhatsApp bill message and is a cash-control risk.</li>':'')+
   (sus.length?'<li><b>Returning-customer rates look too high</b> at '+sus.map(x=>esc(x.name)+' ('+x.rep.toFixed(0)+'%)').join(', ')+' vs a '+medRep.toFixed(0)+'% average. Likely staff entering the same number. Check before trusting them.</li>':'')+
-  '<li><b>CM1 is a flat 55% in the MIS.</b> Switch CM1 to 53% at the top to see the true brand blend. Free bottles are not in the MIS at all.</li>'+
+  '<li><b>CM1 is a flat 55% in the MIS.</b> Switch CM1 to Real mix at the top to see the margin the actual brand mix earns. Free bottles are not in the MIS at all.</li>'+
   (diff.length?'<li><b>MIS and POS gross differ by 10%+</b> in '+wEnd+' for '+diff.length+' kiosk'+(diff.length>1?'s':'')+': '+diff.slice(0,6).map(x=>esc(x.s.name)+' (MIS '+LK(x.mis)+' vs POS '+LK(x.pos)+')').join('; ')+'. The P&amp;L uses the MIS.</li>':'')+'</ul>';
  const best=D.stores.filter(s=>hasCost(s,wEnd)).map(s=>({s,c:sum(WIN.filter(m=>hasCost(s,m)),m=>pl(s.m[m],RATE).cm2)})).sort((a,b)=>b.c-a.c).slice(0,3);
  $('dPilot').textContent=best.map(x=>x.s.name).join(', ');
@@ -648,7 +754,7 @@ function renderRep(){const st=S().filter(s=>s.pos);const w=D.week;
 /* ---------- SOURCES ---------- */
 $('sTable').innerHTML='<tr><th>Input</th><th>File</th><th>Saved</th><th>Used for</th></tr>'+Object.entries(D.sources).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td>'+(v?esc(v[0]):'<span class="hint">not used this build</span>')+'</td><td>'+(v?esc(v[1]):'')+'</td><td>'+(v?esc(v[2]):'Download "Export Excel" from allscents.themink.cloud/sales (By Location, All time) to add it')+'</td></tr>').join('');
 
-function render(){renderOv();drawPnl();renderIns();renderRep();}
+function render(){renderOv();drawPnl();renderMix();renderIns();renderRep();}
 render();
 const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:'ov');
 })();

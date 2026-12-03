@@ -132,6 +132,51 @@ def canon(login):
     return alias.get(login, login)
 
 
+# ---------------------------------------------------------------- product mix (brand, SKU, price band, pack size)
+MIXB = collections.defaultdict(lambda: [0.0, 0.0, 0.0])   # (login, month, brand) -> value, units, MRP
+MIXS = collections.defaultdict(lambda: [0.0, 0.0])        # (login, month, sku, brand) -> value, units
+MIXP = collections.defaultdict(float)                     # (login, month, price band) -> value
+MIXZ = collections.defaultdict(float)                     # (login, month, pack size) -> value
+BANDS = ['Under ₹500', '₹500–999', '₹1,000–1,499', '₹1,500–1,999', '₹2,000+']
+BRAND_FIX = {'okami': 'Okami', 'la french': "La' French", "la' french": "La' French", 'bb': 'Bla Bli Blu'}
+GENDERS = {'Men', 'Women', 'Unisex', 'Perfume', 'Body Care', 'Combo', ''}
+
+
+def mix_brand(r):
+    b = (r['Brand Name'] or '').strip()
+    if not b:
+        c = (r['Product Category'] or '').strip()
+        b = c if c not in GENDERS else (r['ProDivision'] or 'Unknown').strip()
+    b = BRAND_FIX.get(b.lower(), b)
+    return b.title() if b.isupper() and len(b) > 4 else b
+
+
+def pack(name):
+    n = name.upper()
+    if re.search(r'\d\s*[X\u00d7]\s*\d|GIFT|COMBO|(?<![A-Z])(SET|KIT)(?![A-Z])', n):
+        return 'Gift set / combo'
+    m = re.search(r'(\d+)\s*ML', n)
+    if not m:
+        return 'Other'
+    ml = int(m.group(1))
+    return 'Up to 20 ml' if ml <= 20 else '30 ml' if ml <= 30 else '50 ml' if ml <= 60 else '100 ml' if ml <= 120 else 'Over 100 ml'
+
+
+def mixline(r, d, v, q):
+    if not v:
+        return
+    k = (r['SourceName'], mkey(d))
+    b = mix_brand(r)
+    sign = 1 if v > 0 else -1
+    x = MIXB[k + (b,)]; x[0] += v; x[1] += sign * q; x[2] += sign * num(r['TotalMRPValue']) if v > 0 else 0
+    y = MIXS[k + ((r['ProductName'] or '').strip(), b)]; y[0] += v; y[1] += sign * q
+    if v > 0 and q:
+        u = v / q
+        MIXP[k + (BANDS[0 if u < 500 else 1 if u < 1000 else 2 if u < 1500 else 3 if u < 2000 else 4],)] += v
+    if r['ProDivision'] in ('Perfume', 'All Scents'):
+        MIXZ[k + (pack(r['ProductName'] or ''),)] += v
+
+
 orders = {}
 with open(pos_f, encoding='utf-8', errors='replace') as fh:
     for r in csv.DictReader(fh):
@@ -147,6 +192,7 @@ with open(pos_f, encoding='utf-8', errors='replace') as fh:
         o['v'] += v
         o['mrp'] += num(r['TotalMRPValue'])
         o['div'][r['ProDivision']] += max(v, 0) + 0.01
+        mixline(r, d, v, q)
         if r['ProDivision'] in CFG['brands']:
             if v > 0:
                 o['pb'] += q
@@ -426,6 +472,50 @@ for s in stores.values():
 unmapped = [s['name'] for s in stores.values() if s['region'] == 'Unmapped' and s['city'] != 'Pop-up']
 nosq = [s['name'] for s in stores.values() if not s['sqft']]
 noasm = [s['name'] for s in stores.values() if not s['asm']]
+# ---------------------------------------------------------------- product mix output
+def login_kiosk(login):
+    c = canon(login)
+    return c if c in stores else None
+
+
+lk = {lg: login_kiosk(lg) for lg in {k[0] for k in MIXB}}
+bidx, kidx = {}, {s: i for i, s in enumerate(sorted(stores))}
+def ix(d, x):
+    if x not in d:
+        d[x] = len(d)
+    return d[x]
+agg = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
+for (lg, mo, b), x in MIXB.items():
+    kk = lk.get(lg)
+    if kk and mo in months:
+        a = agg[(kk, mo, b)]; a[0] += x[0]; a[1] += x[1]; a[2] += x[2]
+mix_rows = [[kidx[k], mo, ix(bidx, b), round(x[0]), round(x[1]), round(x[2])] for (k, mo, b), x in agg.items() if abs(x[0]) >= 1]
+# SKUs: keep the top 250 per store brand (by value over all months); store brand comes from the kiosk
+sk = collections.defaultdict(lambda: [0.0, 0.0])
+for (lg, mo, name, b), x in MIXS.items():
+    kk = lk.get(lg)
+    if kk and mo in months:
+        a = sk[(stores[kk]['brand'], mo, name, b)]; a[0] += x[0]; a[1] += x[1]
+tot = collections.defaultdict(float)
+for (sb, mo, name, b), x in sk.items():
+    tot[(sb, name, b)] += x[0]
+keep = set()
+for sb in CFG['brands']:
+    keep |= set(sorted([t for t in tot if t[0] == sb], key=lambda t: -tot[t])[:250])
+sidx = {}
+sku_rows = [[sb, mo, ix(sidx, name), ix(bidx, b), round(x[0]), round(x[1])] for (sb, mo, name, b), x in sk.items() if (sb, name, b) in keep and abs(x[0]) >= 1]
+def small(D):
+    out = collections.defaultdict(float)
+    for (lg, mo, c), v in D.items():
+        kk = lk.get(lg)
+        if kk and mo in months:
+            out[(kidx[kk], mo, c)] += v
+    return [[k, mo, c, round(v)] for (k, mo, c), v in out.items() if abs(v) >= 1]
+mix = {'kiosks': sorted(stores), 'brands': list(bidx), 'skus': list(sidx), 'b': mix_rows, 's': sku_rows,
+       'band': small(MIXP), 'bands': BANDS, 'pack': small(MIXZ),
+       'packs': ['Up to 20 ml', '30 ml', '50 ml', '100 ml', 'Over 100 ml', 'Gift set / combo', 'Other'],
+       'margin': CFG.get('margins', {})}
+
 data = {
     'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
@@ -434,7 +524,7 @@ data = {
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
                 'Site export': [os.path.basename(site_f), fdate(site_f), 'gross by location after the MIS'] if site_f else None},
-    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']),
+    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix,
 }
 age = (dt.date.today() - pos_end).days
 if age > 3:
