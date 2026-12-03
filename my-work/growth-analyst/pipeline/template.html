@@ -110,6 +110,7 @@ table.pl th.misc,tr.miscrow td:first-child{color:var(--accent);text-decoration:u
 td.tot,th.tot{background:#fbf9f6;font-weight:650}
 .hb{display:inline-block;width:90px;height:9px;background:var(--soft);border-radius:2px;vertical-align:middle;margin-right:6px;overflow:hidden}.hb i{display:block;height:100%;border-radius:2px}
 table.mix td.heat{font-size:12.5px}
+table.tri td.heat{min-width:58px}
 table.pl tr.sel td{background:var(--accent-soft)}
 @media(max-width:640px){.wrap{padding:0 12px 40px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.filters .lbl{display:none}h2{font-size:20px}.lead{font-size:15.5px}.kpi .v{font-size:21px}header.top .fresh{margin-left:0}.card{padding:14px}}
 @media print{.bar,#tip{display:none}.tab[hidden]{display:block}body{background:#fff}}
@@ -202,6 +203,19 @@ table.pl tr.sel td{background:var(--accent-soft)}
 </div>
 <div class="card"><h3>Top products <input type="search" id="xFind" placeholder="Search product or brand" style="margin-left:10px"></h3><div class="scroll"><table id="xSku" class="mix"></table></div><p class="note" id="xSkuNote"></p></div>
 <div class="card"><h3>Mix by kiosk <span class="hint">lowest blended margin first. Click a kiosk to see only its mix</span></h3><div class="scroll"><table id="xKio" class="pl mix"></table></div></div>
+</section>
+
+<!-- ================= COHORTS ================= -->
+<section class="tab" id="tab-coh" hidden>
+<h2>Kiosk cohorts: how kiosks age</h2>
+<p class="lead" id="cLead"></p>
+<div class="card pbar"><div class="prow"><span class="lbl">Group kiosks by</span><div class="seg" id="cGroup"><button data-v="q" class="on">Opening quarter</button><button data-v="h">Opening half year</button><button data-v="fy">Opening FY</button></div>
+<span class="lbl" style="margin-left:12px">Show</span><div class="seg" id="cMetric"><button data-v="g" class="on">Gross / kiosk</button><button data-v="cm2">CM2 / kiosk</button><button data-v="pos">% CM2-positive</button><button data-v="bpd">Bills / day</button><button data-v="atv">ATV</button></div></div></div>
+<div class="kpis" id="cKpis"></div>
+<div class="card"><h3>What the data says</h3><ul class="alerts" id="cFacts"></ul></div>
+<div class="card"><h3>Cohort curve <span class="hint">average per kiosk by month since opening. Month 1 = first full month open. Hover a cell for the kiosk count</span></h3><div class="scroll"><table id="cTri" class="mix tri"></table></div><p class="note" id="cTriNote"></p></div>
+<div class="card"><h3>Cohort summary</h3><div class="scroll"><table id="cSum" class="mix"></table></div></div>
+<div class="card"><h3>Each kiosk: when new vs now <span class="hint">new = average of months 1 to 3, now = average of the last 3 full months. Click a column to sort</span></h3><div class="scroll"><table id="cKio" class="pl mix"></table></div><p class="note" id="cKioNote"></p></div>
 </section>
 
 <!-- ================= INSIGHTS ================= -->
@@ -399,7 +413,7 @@ function spark(vals){const W=84,H=22;if(!vals.length)return '';const mx=Math.max
  return '<svg class="spark" width="'+W+'" height="'+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="#d9d2c7"/>'+vals.map((v,i)=>v==null?'':'<rect x="'+(i*bw+1)+'" width="'+Math.max(1,bw-2)+'" y="'+Math.min(y(v),y0)+'" height="'+Math.max(1,Math.abs(y(v)-y0))+'" rx="1.5" fill="'+(v<0?'var(--neg)':'var(--s1)')+'"/>').join('')+'</svg>';}
 
 /* ---------- shell ---------- */
-const TABS=[['ov','Overview'],['pnl','Kiosk P&L'],['mix','Brand mix'],['ins','Insights'],['rep','Repeat & WhatsApp'],['del','Home delivery'],['src','Data & sources']];
+const TABS=[['ov','Overview'],['pnl','Kiosk P&L'],['mix','Brand mix'],['coh','Cohorts'],['ins','Insights'],['rep','Repeat & WhatsApp'],['del','Home delivery'],['src','Data & sources']];
 $('tabs').innerHTML=TABS.map(t=>'<button type="button" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
 const show=t=>{TABS.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);drawCharts();};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);scrollTo({top:0});}};
@@ -684,6 +698,77 @@ $('xKio').onclick=e=>{const tr=e.target.closest('tbody tr');if(!tr)return;xKiosk
  Object.keys(v).forEach(sb=>{if(v[sb]>0)BR[sb]=Math.round(mv[sb]/v[sb]*1000)/1000;});
  const b=$('fRate').children[1];b.dataset.v='mix';b.textContent='Real mix';b.title='CM1 at the margin each brand\'s actual sales earn ('+[...ms][0]+' to '+[...ms][2]+'): '+Object.entries(BR).map(e=>e[0]+' '+(e[1]*100).toFixed(1)+'%').join(', ');})();
 
+/* ---------- COHORTS ---------- */
+let cG='q',cM='g',cSort='chg',cDir=1;
+const NOW3=FULL.slice(-3);
+const firstFull=s=>{const o=dn(s.open);const[y,m,d]=dparts(o);const k=MON[m]+'-'+String(y).slice(2);return d===1?k:M[M.indexOf(k)+1];};
+const ageOf=(s,k)=>{const f=firstFull(s);const a=M.indexOf(f),b=M.indexOf(k);return a<0||b<0?null:b-a+1;};
+const cohOf=s=>{const o=dn(s.open),y=fyOf(o),m=dparts(o)[1],fm=(m+9)%12;
+ if(cG==='fy')return[y*10,fyLab(y)];if(cG==='h'){const h=fm<6?0:1;return[y*10+h,'H'+(h+1)+' '+fyLab(y)+' ('+(h?'Oct–Mar':'Apr–Sep')+')'];}
+ const q=Math.floor(fm/3);return[y*10+q,'Q'+(q+1)+' '+fyLab(y)+' ('+['Apr–Jun','Jul–Sep','Oct–Dec','Jan–Mar'][q]+')'];};
+function mval(s,k){const e=s.m[k];const a=mS(k),b=a+mD(k)-1;const bills=dsum(s.db,a,b),pg=dsum(s.dg,a,b),days=Math.max(1,Math.min(b,DNE)-Math.max(a,firstDay(s))+1);
+ const g=e?e.v[0]:pg;if(!g)return null;const x=e&&!e.nocost?pl(e,RT(s)):null;
+ return{g,cm2:x?x.cm2:null,pos:x?(x.cm2>=0?100:0):null,bpd:bills/days,atv:bills?pg/bills:null};}
+const avgOf=(a,k)=>{const v=a.map(x=>x&&x[k]).filter(v=>v!=null&&!isNaN(v));return v.length?sum(v)/v.length:null;};
+const CF={g:v=>LK(v),cm2:v=>SK(v),pos:v=>v.toFixed(0)+'%',bpd:v=>v.toFixed(1),atv:v=>L(v)};
+const CL={g:'gross per kiosk',cm2:'CM2 per kiosk',pos:'share of kiosks CM2-positive',bpd:'bills a day',atv:'average bill'};
+$('cGroup').onclick=e=>{const b=e.target.closest('button');if(!b)return;cG=b.dataset.v;[...$('cGroup').children].forEach(x=>x.classList.toggle('on',x===b));renderCoh();};
+$('cMetric').onclick=e=>{const b=e.target.closest('button');if(!b)return;cM=b.dataset.v;[...$('cMetric').children].forEach(x=>x.classList.toggle('on',x===b));renderCoh();};
+$('cKio').onclick=e=>{const th=e.target.closest('th');if(!th||!th.dataset.k)return;cDir=cSort===th.dataset.k?-cDir:(th.dataset.k==='name'?1:-1);cSort=th.dataset.k;renderCoh();};
+function renderCoh(){const st=S().filter(s=>s.open&&firstFull(s));
+ /* per kiosk: value by age */
+ const K=st.map(s=>{const by={};FULL.forEach(k=>{const a=ageOf(s,k);if(a>=1){const v=mval(s,k);if(v)by[a]=v;}});const ages=Object.keys(by).map(Number);const mx=ages.length?Math.max(...ages):0;
+  const nw=[1,2,3].map(a=>by[a]).filter(Boolean),nowA=NOW3.map(k=>ageOf(s,k)).filter(a=>a>=1&&by[a]).map(a=>by[a]);
+  const be=ages.sort((a,b)=>a-b).find(a=>by[a].cm2!=null&&by[a].cm2>=0);const costed=ages.filter(a=>by[a].cm2!=null);
+  const best3=ages.length>=3?Math.max(...ages.slice(2).map(a=>avgOf([by[a-2],by[a-1],by[a]],'g')||0)):null;
+  const r={s,name:s.name,brand:s.brand,city:s.city,open:s.open,coh:cohOf(s),by,mx,vint:vint(s,DNE),
+   ng:nw.length>=2?avgOf(nw,'g'):null,ncm:nw.length>=2?avgOf(nw,'cm2'):null,g:mx>=4?avgOf(nowA,'g'):null,cm:mx>=4?avgOf(nowA,'cm2'):null,
+   be:be||null,beYet:costed.length>0,cum:sum(costed,a=>by[a].cm2),best:best3,nbpd:avgOf(nw,'bpd'),bpd:avgOf(nowA,'bpd'),natv:avgOf(nw,'atv'),atv:avgOf(nowA,'atv')};
+  r.chg=r.ng&&r.g?pc(r.g,r.ng):null;r.off=r.best&&r.g?pc(r.g,r.best):null;
+  r.status=r.mx<4?'New (under 4 months)':r.chg==null?'–':r.off!=null&&r.off<=-20?'Faded from peak':r.chg>=15?'Grew':r.chg<=-15?'Shrank':'Steady';return r;});
+ /* cohorts */
+ const C={};K.forEach(r=>{const c=C[r.coh[0]]||(C[r.coh[0]]={key:r.coh[0],lab:r.coh[1],k:[]});c.k.push(r);});const CO=Object.values(C).sort((a,b)=>a.key-b.key);
+ const maxA=Math.min(18,Math.max(0,...K.map(r=>r.mx)));const A=[...Array(maxA).keys()].map(i=>i+1);
+ const cell=(c,a)=>{const v=c.k.map(r=>r.by[a]).filter(Boolean);const x=avgOf(v,cM);return{x,n:v.filter(o=>o[cM]!=null).length};};
+ const all=CO.flatMap(c=>A.map(a=>cell(c,a).x)).filter(v=>v!=null);const amax=Math.max(1,...all.map(Math.abs));
+ const shade=v=>{if(v==null)return '';const f=Math.min(1,Math.abs(v)/amax);const neg=cM==='cm2'&&v<0;return 'background:rgba('+(neg?'244,114,48':'37,125,224')+','+(0.08+f*0.72).toFixed(3)+');color:'+(f>.55?'#fff':'inherit');};
+ const allRow={lab:'All kiosks',k:K};
+ $('cTri').innerHTML='<thead><tr><th>Cohort</th><th class="num">Kiosks</th>'+A.map(a=>'<th class="num">M'+a+'</th>').join('')+'</tr></thead><tbody>'+CO.concat([allRow]).map(c=>'<tr'+(c===allRow?' class="sub"':'')+'><td>'+esc(c.lab)+'</td><td class="num">'+c.k.length+'</td>'+A.map(a=>{const z=cell(c,a);return z.x==null?'<td></td>':'<td class="num heat" style="'+shade(z.x)+'" title="'+z.n+' kiosk'+(z.n>1?'s':'')+'">'+CF[cM](z.x)+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
+ $('cTriNote').textContent='Each cell is the average '+CL[cM]+' for kiosks in that cohort in their Nth full month. Fewer kiosks to the right, so read the far right with care. '+(cM==='cm2'||cM==='pos'?'CM1 at '+rateLab()+'. ':'')+'Costs after '+D.mis_last+' are estimated. The current month is left out.';
+ /* summary */
+ const sm=CO.map(c=>{const k=c.k;const m1=avgOf(k.map(r=>r.by[1]),'g'),m3=avgOf(k.map(r=>r.by[3]),'g'),m6=avgOf(k.map(r=>r.by[6]),'g');const nowK=k.filter(r=>r.g!=null);
+  const posNow=k.filter(r=>{const v=r.by[ageOf(r.s,LAST)];return v&&v.cm2!=null;});const pn=posNow.filter(r=>r.by[ageOf(r.s,LAST)].cm2>=0).length;const bes=k.filter(r=>r.be).map(r=>r.be);
+  return{c,m1,m3,m6,now:avgOf(nowK,'g'),cmNow:avgOf(posNow.map(r=>r.by[ageOf(r.s,LAST)]),'cm2'),pn,pt:posNow.length,be:bes.length?sum(bes)/bes.length:null,beN:bes.length,cum:sum(k,r=>r.cum)};});
+ $('cSum').innerHTML='<thead><tr><th>Cohort</th><th class="num">Kiosks</th><th class="num">Gross M1</th><th class="num">Gross M3</th><th class="num">Gross M6</th><th class="num">Gross now ('+esc(LAST)+')</th><th class="num">CM2 now</th><th class="num">CM2-positive now</th><th class="num">Months to first CM2+</th><th class="num">Cumulative CM2</th></tr></thead><tbody>'+
+  sm.map(x=>'<tr><td>'+esc(x.c.lab)+'</td><td class="num">'+x.c.k.length+'</td><td class="num">'+LK(x.m1)+'</td><td class="num">'+LK(x.m3)+'</td><td class="num">'+LK(x.m6)+'</td><td class="num">'+LK(x.now)+'</td><td class="num '+cls(x.cmNow)+'">'+(x.cmNow==null?'–':SK(x.cmNow))+'</td><td class="num">'+(x.pt?x.pn+' of '+x.pt:'–')+'</td><td class="num">'+(x.be==null?'not yet':x.be.toFixed(1)+(x.beN<x.c.k.length?' <span class="hint">('+x.beN+' of '+x.c.k.length+')</span>':''))+'</td><td class="num '+cls(x.cum)+'">'+SK(x.cum)+'</td></tr>').join('')+'</tbody>';
+ /* kiosk table */
+ const KR=K.slice().sort((a,b)=>{const A_=a[cSort],B_=b[cSort];if(A_==null&&B_==null)return 0;if(A_==null)return 1;if(B_==null)return -1;return (typeof A_==='string'?A_.localeCompare(B_):A_-B_)*cDir;});
+ const cols=[['name','Kiosk'],['coh','Cohort'],['vint','Vintage'],['ng','Gross when new'],['g','Gross now'],['chg','Change'],['off','vs best 3 months'],['ncm','CM2 when new'],['cm','CM2 now'],['nbpd','Bills/day new'],['bpd','Bills/day now'],['be','First CM2+ month'],['cum','Cumulative CM2'],['status','Status']];
+ const fmt=(k,r)=>{const v=r[k];if(k==='name')return '<td class="kn">'+esc(v)+(r.brand!=='All Scents'?'<div><span class="tag" style="background:'+BC[r.brand][0]+';color:'+BC[r.brand][1]+'">'+esc(r.brand)+'</span></div>':'')+'</td>';
+  if(k==='coh')return '<td>'+esc(v[1])+'</td>';if(k==='status')return '<td>'+(v==='Faded from peak'||v==='Shrank'?'<span class="tag bad">'+v+'</span>':v==='Grew'?'<span class="tag">'+v+'</span>':esc(v))+'</td>';
+  if(k==='vint')return '<td class="num">'+(v==null?'–':v)+'</td>';if(k==='be')return '<td class="num">'+(v?'M'+v:r.beYet?'not yet':'–')+'</td>';
+  if(k==='chg'||k==='off')return '<td class="num '+cls(v)+'">'+PS(v)+'</td>';if(k==='nbpd'||k==='bpd')return '<td class="num">'+(v==null?'–':v.toFixed(1))+'</td>';
+  if(k==='ncm'||k==='cm'||k==='cum')return '<td class="num '+cls(v)+'">'+(v==null?'–':SK(v))+'</td>';return '<td class="num">'+(v==null?'–':LK(v))+'</td>';};
+ $('cKio').innerHTML='<thead><tr>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(['name','coh','status'].includes(c[0])?'':'num')+(cSort===c[0]?' sorted':'')+'">'+c[1]+(cSort===c[0]?(cDir>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+KR.map(r=>'<tr>'+cols.map(c=>fmt(c[0],r)).join('')+'</tr>').join('')+'</tbody>';
+ $('cKioNote').textContent='Gross is per month. "vs best 3 months" compares now with the kiosk\'s best 3-month run so far. Kiosks under 4 months old have no "now" yet. Opening dates come from the first bill if the MIS has none, so kiosks opened before Apr-25 may look newer than they are.';
+ /* KPIs + findings */
+ const old=K.filter(r=>r.chg!=null);const grew=old.filter(r=>r.status==='Grew').length,faded=old.filter(r=>r.status==='Faded from peak'||r.status==='Shrank').length;
+ const m1=avgOf(K.map(r=>r.by[1]),'g'),m6=avgOf(K.filter(r=>r.by[6]).map(r=>r.by[6]),'g'),m1o=avgOf(K.filter(r=>r.by[6]).map(r=>r.by[1]),'g');
+ const bes=K.filter(r=>r.be).map(r=>r.be);const by6=K.filter(r=>r.mx>=6);const be6=by6.filter(r=>r.be&&r.be<=6).length;
+ $('cKpis').innerHTML=[['Kiosks with an opening date',K.length],['Month 1 gross (average)',LK(m1)],['Month 6 gross (average)',LK(m6),m1o?PS(pc(m6,m1o))+' vs their own month 1':''],['First CM2-positive month',bes.length?'M'+(sum(bes)/bes.length).toFixed(1):'–','average, '+bes.length+' kiosks that got there'],['CM2-positive by month 6',by6.length?be6+' of '+by6.length:'–','kiosks at least 6 months old'],['Grew vs when new',old.length?grew+' of '+old.length:'–',faded+' shrank or faded']].map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v">'+k[1]+'</div><div class="d">'+(k[2]||'')+'</div></div>').join('');
+ const F=[];
+ if(m1o&&m6)F.push([m6>=m1o?'i':'a','<b>Kiosks '+(m6>=m1o?'ramp up':'start strong then slip')+':</b> kiosks now 6+ months old averaged '+LK(m1o)+' in month 1 and '+LK(m6)+' in month 6 ('+PS(pc(m6,m1o))+').']);
+ const ok=CO.filter(c=>c.k.filter(r=>r.by[1]).length>=2);if(ok.length>=2){const f=ok[0],l=ok[ok.length-1];const a=avgOf(f.k.map(r=>r.by[1]),'g'),b=avgOf(l.k.map(r=>r.by[1]),'g');F.push([b>=a?'i':'a','<b>Newest cohort vs oldest, month 1:</b> '+esc(l.lab)+' started at '+LK(b)+' a kiosk vs '+LK(a)+' for '+esc(f.lab)+'. '+(b<a*0.85?'New openings are starting weaker: check site selection and mall footfall before the next openings.':b>a*1.15?'New openings start stronger than the early ones.':'Similar start.')]);}
+ {const cc=CO.filter(c=>c.k.length>=3).map(c=>{const v=c.k.flatMap(r=>[1,2,3].map(a=>r.by[a]).filter(o=>o&&o.cm2!=null));return{c,v:avgOf(v,'cm2'),n:v.length};}).filter(x=>x.n>=6&&x.v!=null).sort((a,b)=>a.v-b.v);
+  if(cc.length>=2){const w=cc[0],b=cc[cc.length-1];F.push([w.v<0?'r':'a','<b>Best and worst start (CM2 per kiosk, months 1 to 3):</b> '+esc(b.c.lab)+' '+SK(b.v)+' a month vs '+esc(w.c.lab)+' '+SK(w.v)+' ('+w.c.k.length+' kiosks). '+(w.v<0?'The weakest wave lost money from day one: compare its rents and malls with the best wave before opening more.':'')]);}}
+ if(by6.length)F.push([be6/by6.length>=.5?'i':'r','<b>'+be6+' of '+by6.length+' kiosks</b> aged 6+ months had a CM2-positive month by month 6. '+(be6/by6.length<.5?'Most are not paying their own costs by then; a 6-month review gate would catch them early.':'')]);
+ const fd=K.filter(r=>r.status==='Faded from peak').sort((a,b)=>a.off-b.off);if(fd.length)F.push(['a','<b>Faded from their best:</b> '+fd.slice(0,4).map(r=>esc(r.name)+' ('+PS(r.off)+')').join(', ')+(fd.length>4?' and '+(fd.length-4)+' more':'')+'. Check staff changes, a new competitor in the mall, or stock gaps.']);
+ const gw=K.filter(r=>r.status==='Grew').sort((a,b)=>b.chg-a.chg);if(gw.length)F.push(['i','<b>Grew most since opening:</b> '+gw.slice(0,3).map(r=>esc(r.name)+' ('+PS(r.chg)+')').join(', ')+'. Worth learning what their staff do differently.']);
+ const nv=K.filter(r=>r.mx>=6&&!r.be&&r.beYet);if(nv.length)F.push(['r','<b>Never had a CM2-positive month after 6+ months:</b> '+nv.map(r=>esc(r.name)).join(', ')+'. Candidates for rent renegotiation or closure.']);
+ $('cFacts').innerHTML=F.map(f=>'<li><span class="dot '+f[0]+'">'+(f[0]==='r'?'!':f[0]==='a'?'·':'i')+'</span><span>'+f[1]+'</span></li>').join('');
+ $('cLead').innerHTML=K.length?'<b>'+K.length+'</b> '+(BRAND==='all'?'kiosks':esc(BRAND)+' kiosks')+' grouped by when they opened. Read the curve left to right to see how a kiosk grows with age, and top to bottom to see whether newer openings start better or worse.':'No kiosks with an opening date for this brand.';
+}
+
 /* ---------- INSIGHTS ---------- */
 function renderIns(){
  const wEnd=WIN[WIN.length-1];
@@ -757,7 +842,7 @@ function renderRep(){const st=S().filter(s=>s.pos);const w=D.week;
 /* ---------- SOURCES ---------- */
 $('sTable').innerHTML='<tr><th>Input</th><th>File</th><th>Saved</th><th>Used for</th></tr>'+Object.entries(D.sources).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td>'+(v?esc(v[0]):'<span class="hint">not used this build</span>')+'</td><td>'+(v?esc(v[1]):'')+'</td><td>'+(v?esc(v[2]):'Download "Export Excel" from allscents.themink.cloud/sales (By Location, All time) to add it')+'</td></tr>').join('');
 
-function render(){renderOv();drawPnl();renderMix();renderIns();renderRep();}
+function render(){renderOv();drawPnl();renderMix();renderCoh();renderIns();renderRep();}
 render();
 const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:'ov');
 })();
