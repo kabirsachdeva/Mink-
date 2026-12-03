@@ -15,6 +15,7 @@ Scope is fixed: **All Scents, All Shades, All Bling kiosks only.** Mini counters
 |---|---|---|
 | `TheMink_MIS_*.xlsx` | Downloads | Rent, staff, other costs and official gross per kiosk per month (sheet `Stores Data`) |
 | `Sales Data Official_rows*.csv` | Downloads | Every POS bill: weekly view, counter metrics, gross after the MIS |
+| `pipeline/kiosk_master.xlsx` | repo | ASM, Sq ft, City, Region per kiosk (filters and sales per sq ft). New kiosks get appended with ASM and Sq ft blank; ask Kabir to fill them |
 | `all-shades/AllShades_MIS.xlsx` | repo | All Shades costs (sheet `Monthly Data`) |
 | Site export (optional) | Downloads | allscents.themink.cloud/sales → All time → By Location → Export Excel. Gross by location × month for months the MIS doesn't have |
 
@@ -58,6 +59,8 @@ Scope is fixed: **All Scents, All Shades, All Bling kiosks only.** Mini counters
 
 ## Fixing data
 
+- Kiosk ASM, sq ft, city or region: edit `pipeline/kiosk_master.xlsx` (close it in Excel before refreshing).
+- Kiosk P&L tab metrics: Vintage (full months open), CM2 % (CM2 ÷ net), Misc (logistics + electricity + billing, expandable), Sales/sq ft annual (net per month ÷ sq ft × 12), averages not medians everywhere.
 - New POS login, wrong city, new competitor: edit `pipeline/store_master.json` (`pos_to_mis`, `city`, `competitors`, exclusion lists). Re-run.
 - A kiosk shows "no cost data": its costs aren't in the MIS yet. Ask Kabir for rent and staff, or wait for the next MIS.
 - CM1 is a flat 55% (MIS rule). The page has a 53% toggle for the true brand blend. Don't change the default without Kabir.

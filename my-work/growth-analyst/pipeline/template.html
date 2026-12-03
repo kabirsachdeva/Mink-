@@ -102,6 +102,12 @@ tr.sub td{font-weight:600;background:#fbf9f6}tr.cm2 td{font-weight:700;border-to
 .alertcard{border:1px solid #f3c4ad;border-left:5px solid var(--down);background:#fff8f4}
 .alertcard h3{color:var(--down)}
 .alertcard ol{margin:6px 0 0;padding-left:20px}.alertcard li{margin:8px 0}
+.pbar{padding:12px 16px}.prow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:4px 0}
+.prow+.prow{border-top:1px solid var(--soft);margin-top:6px;padding-top:10px}
+input[type=date]{font:inherit;font-size:13.5px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+select:disabled{color:var(--faint)}
+table.pl th.misc,tr.miscrow td:first-child{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px}tr.miscrow{cursor:pointer}
+td.tot,th.tot{background:#fbf9f6;font-weight:650}
 @media(max-width:640px){.wrap{padding:0 12px 40px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.filters .lbl{display:none}h2{font-size:20px}.lead{font-size:15.5px}.kpi .v{font-size:21px}header.top .fresh{margin-left:0}.card{padding:14px}}
 @media print{.bar,#tip{display:none}.tab[hidden]{display:block}body{background:#fff}}
 </style>
@@ -145,15 +151,33 @@ tr.sub td{font-weight:600;background:#fbf9f6}tr.cm2 td{font-weight:700;border-to
 <!-- ================= P&L ================= -->
 <section class="tab" id="tab-pnl" hidden>
 <h2>Kiosk P&amp;L</h2>
-<div class="meta">Net = gross ÷ 1.18 · CM1 = rate × net · CM2 = CM1 − rent − staff − logistics, electricity, billing. Click a kiosk for its month-by-month statement.</div>
-<div class="ctl">
-<label class="hint">Month <select id="pMonth"></select></label>
-<input type="search" id="pFind" placeholder="Find a kiosk or city">
-<button class="btn" id="pCsv" type="button">Download CSV (all months)</button>
+<div class="meta">Net = gross ÷ 1.18 · CM1 = rate × net · CM2 = CM1 − rent − staff − misc · CM2 % = CM2 ÷ net. Click a kiosk for its statement.</div>
+<div class="card pbar">
+<div class="prow"><span class="lbl">Period</span>
+<div class="seg" id="pType"><button data-v="month" class="on">Month</button><button data-v="q">Quarter</button><button data-v="h">Half year</button><button data-v="cfy">Current FY</button><button data-v="pfy">Previous FY</button><button data-v="custom">Custom</button></div>
+<select id="pPick"></select>
+<span id="pCustom" hidden><input type="date" id="pFrom"> to <input type="date" id="pTo"></span>
+<span class="hint" id="pRange"></span></div>
+<div class="prow"><span class="lbl">Find</span>
+<select id="fRegion"></select><select id="fCity"></select><select id="fAsm"></select>
+<input type="search" id="pFind" placeholder="Kiosk name">
+<span class="lbl" style="margin-left:auto">View</span><div class="seg" id="pView"><button data-v="pl" class="on">P&amp;L</button><button data-v="prod">Productivity</button></div>
+<button class="btn" id="pCsv" type="button">Download CSV</button></div>
 </div>
 <div class="kpis" id="pKpis"></div>
 <div class="card" style="padding:6px 6px 2px"><div class="scroll"><table id="pTable" class="pl"></table></div></div>
 <p class="note" id="pNote"></p>
+<details class="legendx"><summary>What each metric means</summary><ul>
+<li><b>Vintage:</b> full months the kiosk has been open at the end of the period.</li>
+<li><b>CM2 %:</b> CM2 ÷ net sales. The share of every net rupee left after the kiosk's own costs.</li>
+<li><b>Misc:</b> logistics + electricity + billing software. Click "Misc" in the table header to see each one.</li>
+<li><b>Sales / sq ft (annual):</b> average monthly net sales ÷ sq ft × 12. Needs Sq ft in pipeline/kiosk_master.xlsx.</li>
+<li><b>Rent / sq ft:</b> rent per sq ft per month.</li>
+<li><b>Sales per ₹ staff:</b> gross ÷ staff cost. How many rupees of sales each rupee of salary brings in.</li>
+<li><b>ATV:</b> average transaction value (gross ÷ bills). <b>UPT:</b> units (paid bottles/pieces) per bill; the POS records units only from 25 Sep 26, so UPT covers those days.</li>
+<li><b>Growth:</b> gross vs the same length of time just before (previous month, quarter, half or year). Only kiosks open for the whole earlier period count.</li>
+<li><b>Break-even gap:</b> gross minus the gross needed to cover the kiosk's own costs.</li>
+<li><b>Cumulative CM2:</b> all CM2 since the kiosk opened, up to the end of the period.</li></ul></details>
 <div class="card" id="pDetail" hidden></div>
 </section>
 
@@ -174,7 +198,7 @@ tr.sub td{font-weight:600;background:#fbf9f6}tr.cm2 td{font-weight:700;border-to
 <div class="card good"><h3>What is working</h3><div id="iWork"></div></div>
 <div class="card bad"><h3>What is not working</h3><div id="iNot"></div></div>
 </div>
-<div class="card"><h3>Profitable vs loss-making kiosks: what actually differs <span class="hint">medians of each group</span></h3><div class="scroll"><table id="iCmp"></table></div><p id="iCmpNote" class="note"></p></div>
+<div class="card"><h3>Profitable vs loss-making kiosks: what actually differs <span class="hint">averages of each group</span></h3><div class="scroll"><table id="iCmp"></table></div><p id="iCmpNote" class="note"></p></div>
 <div class="card"><h3>Loss-making kiosks: likely reasons and the fix <span class="hint">flagged by rules on the data; confirm with the area manager before acting</span></h3><div class="scroll"><table id="iDiag"></table></div>
 <details class="legendx"><summary>How reasons are flagged</summary><ul>
 <li><b>Rent too high:</b> rent is 40% or more of gross. Healthy kiosks run at about 20 to 25%.</li>
@@ -316,7 +340,7 @@ const cls=v=>v==null?'':v<0?'down':'up';
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const mdate=k=>{const[m,y]=k.split('-');return new Date(2000+ +y,MON.indexOf(m),1);};
 const dfmt=s=>{const d=new Date(s+'T00:00');return d.getDate()+' '+MON[d.getMonth()];};
-const median=a=>{a=a.filter(v=>v!=null&&!isNaN(v)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
+const avgv=a=>{a=a.filter(v=>v!=null&&!isNaN(v));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;};
 const sum=(a,f)=>a.reduce((s,x)=>s+(f?f(x):x),0);
 
 let RATE=.55,BRAND='all';
@@ -427,41 +451,129 @@ function drawCharts(){if($('tab-ov').hidden||!charts.gross)return;bars($('chGros
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,120);});
 
 /* ---------- P&L ---------- */
-$('pMonth').innerHTML=M.slice().reverse().map(m=>'<option value="'+m+'"'+(m===LAST?' selected':'')+'>'+m+(m===D.cur?' (MTD)':'')+'</option>').join('');
-let sortK='cm2',sortD=1,openK=null;
-const cols=[['name','Kiosk',0],['city','City',0],['age','Month #',1],['g','Gross',1],['cm1','CM1',1],['rent','Rent',1],['staff','Staff',1],['other','Other',1],['cm2','CM2',1],['cm2p','CM2 % net',1],['rentp','Rent % gross',1],['gap','Gap to break-even',1],['tr','CM2, last 6 months',0]];
-const rowsFor=()=>{const m=$('pMonth').value,q=$('pFind').value.trim().toLowerCase();
- return S().filter(s=>s.m[m]&&(!q||(s.name+' '+s.city+' '+s.region).toLowerCase().includes(q))).map(s=>{const x=pl(s.m[m],RATE);const nc=x.nocost;
-  return Object.assign(x,{name:s.name,brand:s.brand,city:s.city,age:ageAt(s,m),cm2:nc?null:x.cm2,cm1:x.cm1,cm2p:nc||!x.net?null:x.cm2/x.net*100,rentp:nc||!x.g?null:x.rent/x.g*100,gap:nc?null:x.g-x.be,s});});};
-function drawPnl(){const R=rowsFor(),m=$('pMonth').value;
+/* day numbers (UTC days since 1970) so any date range works */
+const UD=(y,m,d)=>Date.UTC(y,m,d)/864e5;
+const dn=str=>{const p=String(str).split('-').map(Number);return UD(p[0],p[1]-1,p[2]);};
+const dparts=n=>{const t=new Date(n*864e5);return [t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()];};
+const dlab=(n,yr)=>{const[y,m,d]=dparts(n);return d+' '+MON[m]+(yr?' '+String(y).slice(2):'');};
+const diso=n=>{const[y,m,d]=dparts(n);return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');};
+const addM=(n,k)=>{const[y,m,d]=dparts(n);return UD(y,m+k,d);};
+const DN0=dn(D.d0),DNE=dn(D.dend);
+const mS=k=>{const d=mdate(k);return UD(d.getFullYear(),d.getMonth(),1);};
+const mD=k=>{const d=mdate(k);return new Date(d.getFullYear(),d.getMonth()+1,0).getDate();};
+const dsum=(arr,a,b)=>{let t=0;for(let i=Math.max(a,DN0);i<=Math.min(b,DNE);i++)t+=arr[i-DN0]||0;return t;};
+const MDAYS=30.44;
+const firstDay=s=>s.open?dn(s.open):(Object.keys(s.m).length?mS(M.find(k=>s.m[k])):DN0);
+const vint=(s,b)=>{const o=firstDay(s);return b<o?null:Math.floor((Math.min(b,DNE)-o+1)/MDAYS);};
+function calc(s,a,b,rate){b=Math.min(b,DNE);if(b<a)return null;
+ const r={g:0,rent:0,staff:0,lg:0,el:0,bl:0,est:false,mtd:false,nocost:false,costdays:0,src:{}};
+ M.forEach(k=>{const ms=mS(k),me=ms+mD(k)-1,lo=Math.max(a,ms),hi=Math.min(b,me);if(hi<lo)return;const e=s.m[k];const c=hi-lo+1;
+  if(e){const full=lo===ms&&hi===me&&!e.mtd;r.g+=full?e.v[0]:dsum(s.dg,lo,hi);const f=c/(e.mtd||mD(k));
+   r.rent+=e.v[1]*f;r.staff+=e.v[2]*f;r.lg+=e.v[3]*f;r.el+=e.v[4]*f;r.bl+=e.v[5]*f;r.costdays+=c;
+   if(e.est)r.est=true;if(e.mtd)r.mtd=true;if(e.nocost)r.nocost=true;r.src[full?e.src:'POS']=1;}
+  else r.g+=dsum(s.dg,lo,hi);});
+ if(!r.g&&!r.costdays)return null;
+ r.net=r.g/1.18;r.cm1=r.net*rate;r.misc=r.lg+r.el+r.bl;r.opex=r.rent+r.staff+r.misc;r.cm2=r.cm1-r.opex;
+ r.cm2p=r.net?r.cm2/r.net*100:null;r.rentp=r.g?r.rent/r.g*100:null;r.be=r.opex*1.18/rate;r.gap=r.g-r.be;
+ r.bills=dsum(s.db,a,b);r.units=dsum(s.du,a,b);r.ubills=0;for(let i=Math.max(a,DN0);i<=Math.min(b,DNE);i++)if(s.du[i-DN0])r.ubills+=s.db[i-DN0];r.posg=dsum(s.dg,a,b);
+ const o=Math.max(a,firstDay(s));r.odays=Math.max(0,b-o+1);r.mo=r.odays/MDAYS;
+ r.spd=r.odays?r.g/r.odays:null;r.bpd=r.odays?r.bills/r.odays:null;r.atv=r.bills?r.posg/r.bills:null;r.upt=r.ubills?r.units/r.ubills:null;
+ r.sqft=s.sqft||null;r.spsf=r.sqft&&r.mo?r.net/r.mo*12/r.sqft:null;r.rpsf=r.sqft&&r.costdays?r.rent/(r.costdays/MDAYS)/r.sqft:null;
+ r.sps=r.staff?r.g/r.staff:null;
+ if(r.nocost){['cm1','rent','staff','lg','el','bl','misc','opex','cm2','cm2p','rentp','be','gap','rpsf','sps'].forEach(k=>r[k]=null);r.cm1=r.net*rate;}
+ return r;}
+
+/* period picker (Indian FY: April to March) */
+const fyOf=n=>{const[y,m]=dparts(n);return m>=3?y:y-1;};
+const fyLab=y=>'FY'+String(y).slice(2)+'-'+String(y+1).slice(2);
+let PT='month',VIEW='pl',miscOpen=false,sortK='cm2',sortD=1,openK=null;
+function opts(){const o=[];
+ if(PT==='month')M.slice().reverse().forEach(k=>{const a=mS(k);if(a<=DNE)o.push([k,k+(k===D.cur?' (to date)':''),a,a+mD(k)-1]);});
+ if(PT==='q'||PT==='h'){const n=PT==='q'?3:6;for(let y=fyOf(DNE);y>=fyOf(mS(M[0]));y--)for(let i=12/n-1;i>=0;i--){const a=UD(y,3+i*n,1),b=UD(y,3+(i+1)*n,0);if(a>DNE||b<mS(M[0]))continue;
+  const lab=(PT==='q'?'Q'+(i+1):'H'+(i+1))+' '+fyLab(y)+' ('+MON[dparts(a)[1]]+'–'+MON[dparts(b)[1]]+' '+String(dparts(b)[0]).slice(2)+')'+(b>DNE?' to date':'');o.push([PT+y+i,lab,a,b]);}}
+ return o;}
+function period(){let a,b,lab,months;
+ if(PT==='cfy'){const y=fyOf(DNE);a=UD(y,3,1);b=UD(y+1,3,0);lab=fyLab(y)+' to date';months=12;}
+ else if(PT==='pfy'){const y=fyOf(DNE)-1;a=UD(y,3,1);b=UD(y+1,3,0);lab=fyLab(y);months=12;}
+ else if(PT==='custom'){a=dn($('pFrom').value||D.d0);b=dn($('pTo').value||D.dend);if(b<a){const t=a;a=b;b=t;}lab='Custom';months=0;}
+ else{const o=opts().find(x=>x[0]===$('pPick').value)||opts()[0];a=o[2];b=o[3];lab=o[1];months=PT==='month'?1:PT==='q'?3:6;}
+ const be=Math.min(b,DNE);const len=be-a;
+ const pa=months?addM(a,-months):a-(len+1),pb=pa+len;
+ return{a,b,be,lab,pa,pb,days:Math.max(0,be-a+1),partial:b>DNE};}
+function fillPick(){const o=opts();$('pPick').hidden=!o.length;$('pCustom').hidden=PT!=='custom';
+ if(o.length){const cur=$('pPick').value;$('pPick').innerHTML=o.map(x=>'<option value="'+x[0]+'">'+esc(x[1])+'</option>').join('');
+  if(PT==='month'&&!o.some(x=>x[0]===cur))$('pPick').value=LAST;else if(o.some(x=>x[0]===cur))$('pPick').value=cur;}}
+$('pFrom').min=$('pTo').min=diso(mS(M[0]));$('pFrom').max=$('pTo').max=D.dend;
+$('pFrom').value=diso(addM(DNE,-3)+1);$('pTo').value=D.dend;
+$('pType').onclick=e=>{const b=e.target.closest('button');if(!b)return;PT=b.dataset.v;[...$('pType').children].forEach(x=>x.classList.toggle('on',x===b));fillPick();drawPnl();};
+$('pView').onclick=e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;[...$('pView').children].forEach(x=>x.classList.toggle('on',x===b));sortK=VIEW==='pl'?'cm2':(D.stores.some(x=>x.sqft)?'spsf':'spd');sortD=VIEW==='pl'?1:-1;drawPnl();};
+['pPick','pFrom','pTo'].forEach(id=>$(id).onchange=drawPnl);
+fillPick();
+
+/* region / city / ASM filters */
+const uniq=a=>[...new Set(a.filter(Boolean))].sort();
+function fillFilters(){const st=S();const r=$('fRegion').value,c=$('fCity').value,m=$('fAsm').value;
+ $('fRegion').innerHTML='<option value="">All regions</option>'+uniq(st.map(s=>s.region)).map(x=>'<option>'+esc(x)+'</option>').join('');
+ $('fRegion').value=uniq(st.map(s=>s.region)).includes(r)?r:'';
+ const cs=uniq(st.filter(s=>!$('fRegion').value||s.region===$('fRegion').value).map(s=>s.city));
+ $('fCity').innerHTML='<option value="">All cities</option>'+cs.map(x=>'<option>'+esc(x)+'</option>').join('');$('fCity').value=cs.includes(c)?c:'';
+ const as=uniq(st.map(s=>s.asm));$('fAsm').disabled=!as.length;
+ $('fAsm').innerHTML=as.length?'<option value="">All ASMs</option>'+as.map(x=>'<option>'+esc(x)+'</option>').join(''):'<option value="">ASM: not set yet</option>';$('fAsm').value=as.includes(m)?m:'';}
+$('fRegion').onchange=()=>{fillFilters();drawPnl();};$('fCity').onchange=drawPnl;$('fAsm').onchange=drawPnl;$('pFind').oninput=drawPnl;
+const PS_=()=>{const q=$('pFind').value.trim().toLowerCase(),r=$('fRegion').value,c=$('fCity').value,m=$('fAsm').value;
+ return S().filter(s=>(!r||s.region===r)&&(!c||s.city===c)&&(!m||s.asm===m)&&(!q||s.name.toLowerCase().includes(q)));};
+
+/* columns: [key,label,numeric,format,group] */
+const F={L:v=>L(v),S:v=>SK(v),P:v=>v==null?'–':v.toFixed(1)+'%',P0:v=>v==null?'–':v.toFixed(0)+'%',N1:v=>v==null?'–':v.toFixed(1),N2:v=>v==null?'–':v.toFixed(2),I:v=>v==null?'–':Math.round(v).toLocaleString('en-IN'),X:v=>v==null?'–':v.toFixed(1)+'x',G:v=>PS(v)};
+const COLS={pl:[['name','Kiosk'],['city','City'],['vint','Vintage (mo)',1,'I'],['g','Gross',1,'L'],['net','Net',1,'L'],['cm1','CM1',1,'L'],['rent','Rent',1,'L'],['staff','Staff',1,'L'],['misc','Misc ▸',1,'L'],['lg','Logistics',1,'L','m'],['el','Electricity',1,'L','m'],['bl','Billing',1,'L','m'],['opex','OPEX',1,'L'],['cm2','CM2',1,'S'],['cm2p','CM2 %',1,'P'],['rentp','Rent % gross',1,'P0'],['gap','Break-even gap',1,'S'],['tr','CM2, 6 months']],
+ prod:[['name','Kiosk'],['city','City'],['asm','ASM'],['vint','Vintage (mo)',1,'I'],['g','Gross',1,'L'],['grow','Growth',1,'G'],['spd','Sales / day',1,'L'],['bills','Bills',1,'I'],['bpd','Bills / day',1,'N1'],['atv','ATV',1,'L'],['upt','UPT',1,'N2'],['spsf','Sales / sq ft (annual)',1,'L'],['rpsf','Rent / sq ft / mo',1,'L'],['sps','Sales per ₹ staff',1,'X'],['cm2p','CM2 %',1,'P'],['cum','Cumulative CM2',1,'S']]};
+const colsNow=()=>COLS[VIEW].filter(c=>c[4]!=='m'||miscOpen).map(c=>c[0]==='misc'?[c[0],miscOpen?'Misc ▾':'Misc ▸',1,'L']:c);
+function drawPnl(){const P=period();
+ $('pRange').textContent=dlab(P.a,1)+' – '+dlab(P.be,1)+' · '+P.days+' days'+(P.partial?' (data to '+dlab(DNE,1)+')':'');
+ const R=PS_().map(s=>{const x=calc(s,P.a,P.b,RATE);if(!x)return null;const p=calc(s,P.pa,P.pb,RATE);const c=calc(s,firstDay(s),P.be,RATE);
+  return Object.assign(x,{s,name:s.name,brand:s.brand,city:s.city,asm:s.asm||'',vint:vint(s,P.be),grow:p&&p.g&&firstDay(s)<=P.pa?pc(x.g,p.g):null,cum:c&&!c.nocost?c.cm2:null});}).filter(Boolean);
  R.sort((a,b)=>{const A=a[sortK],B=b[sortK];if(A==null&&B==null)return 0;if(A==null)return 1;if(B==null)return -1;return (typeof A==='string'?A.localeCompare(B):A-B)*sortD;});
- const C=R.filter(x=>!x.nocost);const t={};['g','net','cm1','rent','staff','other','cm2','opex'].forEach(k=>t[k]=sum(C,x=>x[k]||0));t.g=sum(R,x=>x.g);
- const pos=C.filter(x=>x.cm2>=0).length,med=median(R.map(x=>x.g));
- $('pKpis').innerHTML=[['Kiosks trading',R.length],['Gross',LK(t.g)],['CM1',LK(t.cm1)],['OPEX',LK(t.opex)],['CM2',SK(t.cm2),cls(t.cm2)],['CM2-positive',pos+' of '+C.length],['Median kiosk gross',LK(med)]].map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[2]||'')+'">'+k[1]+'</div></div>').join('');
- const six=FULL.slice(-6);
- const cell=(k,x)=>{if(k==='name')return '<td class="kn">'+esc(x.name)+'<div>'+(x.brand!=='All Scents'?'<span class="tag" style="background:'+BC[x.brand][0]+';color:'+BC[x.brand][1]+'">'+esc(x.brand)+'</span>':'')+(x.est&&!x.nocost?'<span class="tag est">est. costs</span>':'')+(x.mtd?'<span class="tag mtd">MTD '+x.mtd+'d</span>':'')+(x.nocost?'<span class="tag bad">no cost data</span>':'')+(x.src&&x.src!=='MIS'&&x.src!=='All Shades MIS'?'<span class="tag est">gross: '+esc(x.src)+'</span>':'')+'</div></td>';
-  if(k==='city')return '<td>'+esc(x.city)+'</td>';if(k==='age')return '<td class="num">'+(x.age??'–')+'</td>';
-  if(k==='tr')return '<td>'+spark(six.map(mm=>hasCost(x.s,mm)?pl(x.s.m[mm],RATE).cm2:null))+'</td>';
-  if(/p$/.test(k))return '<td class="num'+(k==='rentp'&&x.rentp>=40?' down':'')+'">'+(x[k]==null?'–':x[k].toFixed(0)+'%')+'</td>';
-  if(x.nocost&&k!=='g'&&k!=='cm1')return '<td class="num">–</td>';
-  return '<td class="num'+(k==='cm2'?' cm2cell':'')+((k==='cm2'||k==='gap')?' '+cls(x[k]):'')+'">'+(k==='cm2'||k==='gap'?SK(x[k]):L(x[k]))+'</td>';};
- $('pTable').innerHTML='<thead><tr>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'num':'')+(sortK===c[0]?' sorted':'')+'">'+c[1]+(sortK===c[0]?(sortD>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+R.map(x=>'<tr data-i="'+esc(x.name)+'">'+cols.map(c=>cell(c[0],x)).join('')+'</tr>').join('')+'</tbody><tfoot><tr><td>Total</td><td></td><td></td>'+['g','cm1','rent','staff','other'].map(k=>'<td class="num">'+L(t[k])+'</td>').join('')+'<td class="num '+cls(t.cm2)+'">'+SK(t.cm2)+'</td><td class="num">'+(t.net?(t.cm2/t.net*100).toFixed(0)+'%':'–')+'</td><td class="num">'+(t.g?(t.rent/t.g*100).toFixed(0)+'%':'–')+'</td><td></td><td></td></tr></tfoot>';
- $('pNote').innerHTML=(m===D.cur?'<b>'+m+' is month to date</b> ('+D.cur_days+' days); costs are cut to the same days. ':'')+(R.some(x=>x.est&&!x.nocost)?'<b>Costs estimated:</b> repeating '+D.mis_last+' MIS costs, no newer MIS file given. ':'')+'CM1 at '+Math.round(RATE*100)+'% of net.';
+ const C=R.filter(x=>!x.nocost),t={};['g','net','cm1','rent','staff','lg','el','bl','misc','opex','cm2','bills','units','posg','mo'].forEach(k=>t[k]=sum(C,x=>x[k]||0));const tg=sum(R,x=>x.g),tmo=sum(R,x=>x.mo);
+ const sq=C.filter(x=>x.spsf!=null),pos=C.filter(x=>x.cm2>=0).length;const prevG=sum(R,x=>x.grow!=null?x.g/(1+x.grow/100):0),curG=sum(R.filter(x=>x.grow!=null),x=>x.g);
+ const K=[['Kiosks trading',R.length],['Gross',LK(tg)],['CM2',SK(t.cm2),cls(t.cm2)],['CM2 %',t.net?F.P(t.cm2/t.net*100):'–',cls(t.cm2)],['CM2-positive',pos+' of '+C.length],['Average gross per kiosk / month',LK(tmo?tg/tmo:0)],['Average CM2 per kiosk / month',SK(t.mo?t.cm2/t.mo:0),cls(t.cm2)],['ATV',L(sum(R,x=>x.posg)/Math.max(1,sum(R,x=>x.bills)))],['UPT',sum(R,x=>x.ubills)?F.N2(sum(R,x=>x.units)/sum(R,x=>x.ubills)):'–'],['Growth vs previous period',prevG?PS(pc(curG,prevG)):'–',cls(prevG?curG-prevG:null)],['Sales / sq ft (annual)',sq.length?L(sum(sq,x=>x.net)/sum(sq,x=>x.mo)*12/sum(sq,x=>x.sqft)):'needs sq ft']];
+ $('pKpis').innerHTML=K.map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[2]||'')+'">'+k[1]+'</div></div>').join('');
+ const months6=M.filter(k=>mS(k)<=P.be&&k!==D.cur).slice(-6);
+ const cols=colsNow();
+ const cell=(c,x)=>{const k=c[0];
+  if(k==='name')return '<td class="kn">'+esc(x.name)+'<div>'+(x.brand!=='All Scents'?'<span class="tag" style="background:'+BC[x.brand][0]+';color:'+BC[x.brand][1]+'">'+esc(x.brand)+'</span>':'')+(x.est&&!x.nocost?'<span class="tag est">est. costs</span>':'')+(x.mtd?'<span class="tag mtd">to date</span>':'')+(x.nocost?'<span class="tag bad">no cost data</span>':'')+'</div></td>';
+  if(k==='city')return '<td>'+esc(x.city)+'</td>';if(k==='asm')return '<td>'+(x.asm?esc(x.asm):'<span class="hint">–</span>')+'</td>';
+  if(k==='tr')return '<td>'+spark(months6.map(mm=>hasCost(x.s,mm)?pl(x.s.m[mm],RATE).cm2:null))+'</td>';
+  const v=x[k],f=F[c[3]]||F.L;const col=(k==='cm2'||k==='gap'||k==='cum'||k==='cm2p'||k==='grow')?' '+cls(v):(k==='rentp'&&v>=40?' down':'');
+  return '<td class="num'+(k==='cm2'?' cm2cell':'')+col+'">'+(v==null?'–':f(v))+'</td>';};
+ const foot=c=>{const k=c[0];if(k==='name')return '<td>Total / average</td>';if(['city','asm','tr','vint'].includes(k))return '<td></td>';
+  const v={g:tg,net:t.net,cm1:t.cm1,rent:t.rent,staff:t.staff,misc:t.misc,lg:t.lg,el:t.el,bl:t.bl,opex:t.opex,cm2:t.cm2,cm2p:t.net?t.cm2/t.net*100:null,rentp:tg?t.rent/tg*100:null,gap:sum(C,x=>x.gap||0),bills:sum(R,x=>x.bills),spd:tmo?tg/(tmo*MDAYS):null,bpd:tmo?sum(R,x=>x.bills)/(tmo*MDAYS):null,atv:sum(R,x=>x.posg)/Math.max(1,sum(R,x=>x.bills)),upt:sum(R,x=>x.ubills)?sum(R,x=>x.units)/sum(R,x=>x.ubills):null,sps:t.staff?t.g/t.staff:null,grow:prevG?pc(curG,prevG):null,cum:sum(R,x=>x.cum||0),spsf:sq.length?sum(sq,x=>x.net)/sum(sq,x=>x.mo)*12/sum(sq,x=>x.sqft):null,rpsf:null}[k];
+  return '<td class="num'+((k==='cm2'||k==='cm2p'||k==='grow')?' '+cls(v):'')+'">'+(v==null?'':(F[c[3]]||F.L)(v))+'</td>';};
+ $('pTable').innerHTML='<thead><tr>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'num':'')+(c[0]==='misc'?' misc':'')+(sortK===c[0]?' sorted':'')+'"'+(c[0]==='misc'?' title="Click to show logistics, electricity and billing"':'')+'>'+c[1]+(sortK===c[0]?(sortD>0?' ▲':' ▼'):'')+'</th>').join('')+'</tr></thead><tbody>'+R.map(x=>'<tr data-i="'+esc(x.name)+'">'+cols.map(c=>cell(c,x)).join('')+'</tr>').join('')+'</tbody><tfoot><tr>'+cols.map(foot).join('')+'</tr></tfoot>';
+ $('pNote').innerHTML=(P.partial?'<b>The period runs past the latest data</b> ('+dlab(DNE,1)+'); figures are to date and costs are cut to the same days. ':'')+(R.some(x=>x.est&&!x.nocost)?'<b>Costs estimated:</b> repeating '+D.mis_last+' MIS costs, no newer MIS file given. ':'')+'Part months use POS daily sales with costs pro-rated by day. CM1 at '+Math.round(RATE*100)+'% of net.'+(R.every(x=>!x.sqft)?' Sales per sq ft fills in once Sq ft is added to pipeline/kiosk_master.xlsx.':'');
+ window._rows=R;
  if(openK)drawDetail(openK,false);}
-function drawDetail(name,scroll){const s=D.stores.find(x=>x.name===name);if(!s){$('pDetail').hidden=true;return;}openK=name;
- const ms=M.filter(m=>s.m[m]).slice(-12);const X=ms.map(m=>pl(s.m[m],RATE));
- const line=(lbl,f,c)=>'<tr class="'+(c||'')+'"><td>'+lbl+'</td>'+X.map(x=>{const v=x.nocost&&lbl!=='Gross sales'&&lbl!=='Net revenue (÷1.18)'&&lbl!=='CM1'?null:f(x);return '<td class="num'+(c==='cm2'&&v!=null?' '+cls(v):'')+'">'+(v==null?'–':L(v))+'</td>';}).join('')+'</tr>';
+function drawDetail(name,scroll){const s=D.stores.find(x=>x.name===name);if(!s){$('pDetail').hidden=true;return;}openK=name;const P=period();
+ let ms=M.filter(k=>{const a=mS(k),b=a+mD(k)-1;return b>=P.a&&a<=P.be;});if(ms.length<6)ms=M.filter(k=>mS(k)<=P.be).slice(-6);
+ ms=ms.filter(k=>s.m[k]||dsum(s.dg,mS(k),mS(k)+mD(k)-1));
+ const X=ms.map(k=>calc(s,mS(k),mS(k)+mD(k)-1,RATE)||{});const T=calc(s,P.a,P.b,RATE)||{};
+ const row=(lbl,f,c,sgn,extra)=>'<tr class="'+(c||'')+'"'+(extra||'')+'><td>'+lbl+'</td>'+X.concat([T]).map((x,i)=>{const v=f(x);return '<td class="num'+(c==='cm2'&&v!=null?' '+cls(v):'')+(i===X.length?' tot':'')+'">'+(v==null||isNaN(v)?'–':typeof sgn==='function'?sgn(v):sgn===1?(v?'−':'')+L(Math.abs(v)):L(v))+'</td>';}).join('')+'</tr>';
+ const sub=miscOpen?row('&nbsp;&nbsp;Logistics',x=>x.lg,'',1)+row('&nbsp;&nbsp;Electricity',x=>x.el,'',1)+row('&nbsp;&nbsp;Billing software',x=>x.bl,'',1):'';
  $('pDetail').hidden=false;
- $('pDetail').innerHTML='<h3>'+esc(s.name)+' <span class="hint">'+esc(s.city)+' · '+esc(s.brand)+(s.open?' · opened '+esc(s.open):'')+(s.comp?' · competitor in mall: '+esc(s.comp):'')+' · CM1 at '+Math.round(RATE*100)+'%</span><button type="button" class="btn" id="pClose">Close</button></h3><div class="scroll"><table><thead><tr><th>Line</th>'+ms.map((m,i)=>'<th class="num">'+m+(X[i].mtd?' MTD':'')+(X[i].est&&!X[i].nocost?' est':'')+'</th>').join('')+'</tr></thead><tbody>'+
- line('Gross sales',x=>x.g)+line('Net revenue (÷1.18)',x=>x.net)+line('CM1',x=>x.cm1,'sub')+line('Rent',x=>-x.rent)+line('Sales staff',x=>-x.staff)+line('Logistics, electricity, billing',x=>-x.other)+line('Total OPEX',x=>-x.opex,'sub')+line('CM2',x=>x.cm2,'cm2')+line('Break-even gross',x=>x.be)+'</tbody></table></div>'+
- (s.pos?'<p class="note">Counter, '+WIN[0]+' to '+WIN[WIN.length-1]+': '+s.pos.bills+' bills, '+s.pos.bpd+' a day, average bill '+L(s.pos.aov)+', returning customers '+s.pos.rep+'%, phone on '+s.pos.phone+'% of bills'+(s.pos.gift!=null?', gift on '+s.pos.gift+'% of ₹2,000+ bills':'')+', bills logged on '+s.pos.days+' of '+s.pos.possible+' days.</p>':'');
+ $('pDetail').innerHTML='<h3>'+esc(s.name)+' <span class="hint">'+esc(s.city)+' · '+esc(s.region)+(s.asm?' · ASM '+esc(s.asm):'')+' · '+esc(s.brand)+(s.open?' · opened '+esc(s.open):'')+(s.sqft?' · '+s.sqft+' sq ft':'')+(s.comp?' · competitor in mall: '+esc(s.comp):'')+'</span><button type="button" class="btn" id="pClose">Close</button></h3><div class="scroll"><table><thead><tr><th>Line</th>'+ms.map((k,i)=>'<th class="num">'+k+(X[i].mtd?' to date':'')+(X[i].est&&!X[i].nocost?' est':'')+'</th>').join('')+'<th class="num tot">'+esc(P.lab)+'</th></tr></thead><tbody>'+
+  row('Gross sales',x=>x.g)+row('Net sales (÷1.18)',x=>x.net)+row('CM1',x=>x.cm1,'sub')+row('Rent',x=>x.rent,'',1)+row('Sales staff',x=>x.staff,'',1)+
+  row('Misc expenses '+(miscOpen?'▾':'▸'),x=>x.misc,'miscrow',1,' id="miscRow" title="Click to see logistics, electricity and billing"')+sub+row('Total OPEX',x=>x.opex,'sub',1)+row('CM2',x=>x.cm2,'cm2')+
+  row('CM2 %',x=>x.cm2p,'',v=>v.toFixed(1)+'%')+row('Break-even gross',x=>x.be)+row('Bills',x=>x.bills,'',v=>Math.round(v).toLocaleString('en-IN'))+row('ATV',x=>x.atv)+row('UPT',x=>x.upt,'',v=>v.toFixed(2))+row('Sales / day',x=>x.spd)+row('Sales / sq ft (annual)',x=>x.spsf)+
+  '</tbody></table></div>'+
+ (s.pos?'<p class="note">Counter, '+WIN[0]+' to '+WIN[WIN.length-1]+': returning customers '+s.pos.rep+'%, phone on '+s.pos.phone+'% of bills'+(s.pos.gift!=null?', gift on '+s.pos.gift+'% of ₹2,000+ bills':'')+', bills logged on '+s.pos.days+' of '+s.pos.possible+' days.</p>':'');
  $('pClose').onclick=()=>{openK=null;$('pDetail').hidden=true;};
+ $('miscRow').onclick=()=>{miscOpen=!miscOpen;drawPnl();};
  if(scroll!==false)$('pDetail').scrollIntoView({behavior:'smooth',block:'start'});}
-$('pTable').onclick=e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;if(k==='tr')return;sortD=sortK===k?-sortD:1;sortK=k;drawPnl();return;}const tr=e.target.closest('tbody tr');if(tr)drawDetail(tr.dataset.i);};
-$('pMonth').onchange=drawPnl;$('pFind').oninput=drawPnl;
-$('pCsv').onclick=()=>{const head=['Kiosk','Brand','City','Month','Gross source','Costs','Gross','Net','CM1','Rent','Staff','Other','OPEX','CM2'];const lines=[head.join(',')];
- S().forEach(s=>M.forEach(m=>{if(!s.m[m])return;const x=pl(s.m[m],RATE);lines.push(['"'+s.name.replace(/"/g,'""')+'"',s.brand,s.city,m,x.src,x.nocost?'none':x.est?('estimated (repeats '+D.mis_last+' MIS)'+(x.mtd?', MTD':'')):'MIS',...['g','net','cm1','rent','staff','other','opex','cm2'].map(k=>Math.round(x[k]))].join(','));}));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='kiosk-pnl-cm1-'+Math.round(RATE*100)+'.csv';document.body.appendChild(a);a.click();a.remove();};
+$('pTable').onclick=e=>{const th=e.target.closest('th');if(th){const k=th.dataset.k;if(k==='tr')return;if(k==='misc'){miscOpen=!miscOpen;drawPnl();return;}sortD=sortK===k?-sortD:(['name','city','asm'].includes(k)?1:-1);sortK=k;drawPnl();return;}const tr=e.target.closest('tbody tr');if(tr)drawDetail(tr.dataset.i);};
+$('pCsv').onclick=()=>{const P=period();const cols=[['name','Kiosk'],['brand','Brand'],['city','City'],['asm','ASM'],['vint','Vintage (months)'],['g','Gross'],['net','Net'],['cm1','CM1'],['rent','Rent'],['staff','Staff'],['lg','Logistics'],['el','Electricity'],['bl','Billing'],['misc','Misc total'],['opex','OPEX'],['cm2','CM2'],['cm2p','CM2 %'],['rentp','Rent % gross'],['gap','Break-even gap'],['bills','Bills'],['atv','ATV'],['upt','UPT'],['spd','Sales per day'],['spsf','Sales per sq ft (annual)'],['rpsf','Rent per sq ft per month'],['sps','Sales per rupee staff'],['grow','Growth %'],['cum','Cumulative CM2']];
+ const q=v=>typeof v==='string'?'"'+v.replace(/"/g,'""')+'"':v==null||isNaN(v)?'':Math.round(v*100)/100;
+ const lines=['"Period: '+diso(P.a)+' to '+diso(P.be)+', CM1 '+Math.round(RATE*100)+'%'+(_rows.some(x=>x.est)?', some costs estimated (repeat '+D.mis_last+' MIS)':'')+'"',cols.map(c=>c[1]).join(',')].concat(_rows.map(x=>cols.map(c=>q(x[c[0]])).join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='kiosk-pnl-'+diso(P.a)+'-to-'+diso(P.be)+'.csv';document.body.appendChild(a);a.click();a.remove();};
+fillFilters();
 
 /* ---------- INSIGHTS ---------- */
 function renderIns(){
@@ -490,8 +602,8 @@ function renderIns(){
   (late.length?'<li><b>Bills keyed in batches</b> at '+late.length+' kiosk'+(late.length>1?'s':'')+', which hides real performance and breaks WhatsApp timing.</li>':'')+
   (giftSkip.length?'<li><b>Gift offer mostly skipped</b> at '+giftSkip.length+' kiosks (under 20% of ₹2,000+ bills). Lowest: '+giftSkip.slice(0,6).map(x=>esc(x.name)+' '+x.gift+'%').join(', ')+'.</li>':'')+'</ul>';
  const cmpRows=[['Avg monthly gross','g',v=>LK(v)],['Rent as % of gross','rentp',v=>v.toFixed(0)+'%'],['Staff as % of gross','staffp',v=>v.toFixed(0)+'%'],['Bills per open day','bpd',v=>v.toFixed(1)],['Average bill','aov',v=>L(v)],['Gift on ₹2,000+ bills','gift',v=>v.toFixed(0)+'%'],['Returning-customer bills','rep',v=>v.toFixed(1)+'%'],['Free bottles vs paid','zero',v=>v.toFixed(0)+'%'],['Bla Bli Blu share','bbb',v=>v.toFixed(0)+'%'],['Days with bills logged','logged',v=>v.toFixed(0)+'%']];
- $('iCmp').innerHTML='<tr><th>Measure (median)</th><th class="num">Profitable ('+P.length+')</th><th class="num">Loss-making ('+Ng.length+')</th></tr>'+cmpRows.map(r=>{const a=median(P.map(x=>x[r[1]])),b=median(Ng.map(x=>x[r[1]]));return '<tr><td>'+r[0]+'</td><td class="num">'+(a==null?'–':r[2](a))+'</td><td class="num">'+(b==null?'–':r[2](b))+'</td></tr>';}).join('');
- const mg=[median(P.map(x=>x.g)),median(Ng.map(x=>x.g))],mr=[median(P.map(x=>x.rentp)),median(Ng.map(x=>x.rentp))],ma=[median(P.map(x=>x.aov)),median(Ng.map(x=>x.aov))];
+ $('iCmp').innerHTML='<tr><th>Measure (average)</th><th class="num">Profitable ('+P.length+')</th><th class="num">Loss-making ('+Ng.length+')</th></tr>'+cmpRows.map(r=>{const a=avgv(P.map(x=>x[r[1]])),b=avgv(Ng.map(x=>x[r[1]]));return '<tr><td>'+r[0]+'</td><td class="num">'+(a==null?'–':r[2](a))+'</td><td class="num">'+(b==null?'–':r[2](b))+'</td></tr>';}).join('');
+ const mg=[avgv(P.map(x=>x.g)),avgv(Ng.map(x=>x.g))],mr=[avgv(P.map(x=>x.rentp)),avgv(Ng.map(x=>x.rentp))],ma=[avgv(P.map(x=>x.aov)),avgv(Ng.map(x=>x.aov))];
  $('iCmpNote').textContent=Ng.length&&P.length?'Read: loss-making kiosks sell '+Math.round((1-mg[1]/mg[0])*100)+'% less and pay '+(mr[1]/mr[0]).toFixed(1)+'x the rent share. Average bill differs by '+Math.round(Math.abs(ma[0]-ma[1]))+' rupees, so '+(Math.abs(ma[0]-ma[1])<150?'the counter is not what separates them: location and rent are.':'bill size is part of the gap too.'):'';
  const diag=x=>{const R_=[];
   if(x.rentp>=40)R_.push(['Rent too high','Renegotiate to revenue share or rent ≤ '+L(x.g*.25)+' (25% of gross). Set an exit date if refused.']);
@@ -503,7 +615,7 @@ function renderIns(){
   if(x.zero>=20)R_.push(['Free-bottle leak','Code every ₹0 line; area manager approves testers.']);
   if(x.staffp>=30)R_.push(['Staff cost high','One staff on weekdays, two on weekends, until gross grows.']);
   if(!R_.length)R_.push(['Near break-even','Counter card and review ask should close the gap.']);return R_;};
- $('iDiag').innerHTML='<tr><th>Kiosk</th><th>City</th><th class="num">Month #</th><th class="num">Gross/mo</th><th class="num">CM2/mo</th><th class="num">Rent %</th><th>Likely reasons</th><th>What to do</th></tr>'+(Ng.length?Ng.slice().sort((a,b)=>a.cm2-b.cm2).map(x=>{const d=diag(x);return '<tr><td class="kn">'+esc(x.name)+(x.comp?'<div class="hint">Competitor: '+esc(x.comp)+'</div>':'')+(x.s.brand!=='All Scents'?'<div><span class="tag">'+esc(x.s.brand)+'</span></div>':'')+'</td><td>'+esc(x.city)+'</td><td class="num">'+(x.age??'–')+'</td><td class="num">'+LK(x.g)+'</td><td class="num down">'+SK(x.cm2)+'</td><td class="num'+(x.rentp>=40?' down':'')+'">'+x.rentp.toFixed(0)+'%</td><td>'+d.map(r=>'<span class="tag">'+r[0]+'</span>').join(' ')+'</td><td><ul class="tight">'+d.map(r=>'<li>'+r[1]+'</li>').join('')+'</ul></td></tr>';}).join(''):'<tr><td colspan="8" class="hint">None in this window.</td></tr>');
+ $('iDiag').innerHTML='<tr><th>Kiosk</th><th>City</th><th class="num">Vintage</th><th class="num">Gross/mo</th><th class="num">CM2/mo</th><th class="num">Rent %</th><th>Likely reasons</th><th>What to do</th></tr>'+(Ng.length?Ng.slice().sort((a,b)=>a.cm2-b.cm2).map(x=>{const d=diag(x);return '<tr><td class="kn">'+esc(x.name)+(x.comp?'<div class="hint">Competitor: '+esc(x.comp)+'</div>':'')+(x.s.brand!=='All Scents'?'<div><span class="tag">'+esc(x.s.brand)+'</span></div>':'')+'</td><td>'+esc(x.city)+'</td><td class="num">'+(x.age??'–')+'</td><td class="num">'+LK(x.g)+'</td><td class="num down">'+SK(x.cm2)+'</td><td class="num'+(x.rentp>=40?' down':'')+'">'+x.rentp.toFixed(0)+'%</td><td>'+d.map(r=>'<span class="tag">'+r[0]+'</span>').join(' ')+'</td><td><ul class="tight">'+d.map(r=>'<li>'+r[1]+'</li>').join('')+'</ul></td></tr>';}).join(''):'<tr><td colspan="8" class="hint">None in this window.</td></tr>');
  const Cc=A.filter(x=>x.comp),Nc=A.filter(x=>!x.comp);const avg=(a,k)=>a.length?sum(a,x=>x[k])/a.length:0;const byC=w=>A.filter(x=>x.comp&&x.comp.includes(w));
  if(Cc.length&&Nc.length){const hurt=avg(Cc,'cm2')<avg(Nc,'cm2')-15000;
   $('iComp').innerHTML='<table><tr><th></th><th class="num">Competitor in mall ('+Cc.length+')</th><th class="num">No tracked competitor ('+Nc.length+')</th></tr><tr><td>Avg CM2 / month</td><td class="num '+cls(avg(Cc,'cm2'))+'">'+SK(avg(Cc,'cm2'))+'</td><td class="num '+cls(avg(Nc,'cm2'))+'">'+SK(avg(Nc,'cm2'))+'</td></tr><tr><td>Avg gross / month</td><td class="num">'+LK(avg(Cc,'g'))+'</td><td class="num">'+LK(avg(Nc,'g'))+'</td></tr><tr><td>Avg rent / month</td><td class="num">'+LK(avg(Cc,'rent'))+'</td><td class="num">'+LK(avg(Nc,'rent'))+'</td></tr></table>'+
@@ -515,10 +627,10 @@ function renderIns(){
  else $('iComp').innerHTML='<p class="hint">No tracked competitors for this filter.</p>';
  $('iReg').innerHTML='<tr><th>Region</th><th class="num">Kiosks</th><th class="num">Profitable</th><th class="num">CM2 / month</th><th class="num">Rent % gross</th></tr>'+R.map(o=>'<tr><td>'+esc(o.r)+'</td><td class="num">'+o.a.length+'</td><td class="num">'+o.a.filter(x=>x.cm2>=0).length+'</td><td class="num '+cls(o.c)+'">'+SK(o.c)+'</td><td class="num">'+o.rp.toFixed(0)+'%</td></tr>').join('');
  $('iRegNote').textContent='City and region mapping lives in pipeline/store_master.json. Please correct any that are wrong.';
- const medRep=median(A.map(x=>x.rep));const sus=A.filter(x=>x.rep!=null&&medRep&&x.rep>Math.max(25,3*medRep)).sort((a,b)=>b.rep-a.rep);
+ const medRep=avgv(A.map(x=>x.rep));const sus=A.filter(x=>x.rep!=null&&medRep&&x.rep>Math.max(25,3*medRep)).sort((a,b)=>b.rep-a.rep);
  const diff=S().map(s=>{const v=s.m[wEnd],pg=s.posg&&s.posg[wEnd];return v&&v.src==='MIS'&&pg?{s,mis:v.v[0],pos:pg,d:pg/v.v[0]-1}:null;}).filter(x=>x&&Math.abs(x.d)>.1&&Math.abs(x.pos-x.mis)>20000).sort((a,b)=>Math.abs(b.pos-b.mis)-Math.abs(a.pos-a.mis));
  $('iData').innerHTML='<ul>'+(late.length?'<li><b>Bills keyed late at '+late.length+' kiosk'+(late.length>1?'s':'')+':</b> '+late.sort((a,b)=>a.logged-b.logged).map(x=>esc(x.name)+' ('+x.logged.toFixed(0)+'% of days)').join('; ')+'. Daily sales are being entered in batches. That hides real days, breaks the WhatsApp bill message and is a cash-control risk.</li>':'')+
-  (sus.length?'<li><b>Returning-customer rates look too high</b> at '+sus.map(x=>esc(x.name)+' ('+x.rep.toFixed(0)+'%)').join(', ')+' vs a '+medRep.toFixed(0)+'% median. Likely staff entering the same number. Check before trusting them.</li>':'')+
+  (sus.length?'<li><b>Returning-customer rates look too high</b> at '+sus.map(x=>esc(x.name)+' ('+x.rep.toFixed(0)+'%)').join(', ')+' vs a '+medRep.toFixed(0)+'% average. Likely staff entering the same number. Check before trusting them.</li>':'')+
   '<li><b>CM1 is a flat 55% in the MIS.</b> Switch CM1 to 53% at the top to see the true brand blend. Free bottles are not in the MIS at all.</li>'+
   (diff.length?'<li><b>MIS and POS gross differ by 10%+</b> in '+wEnd+' for '+diff.length+' kiosk'+(diff.length>1?'s':'')+': '+diff.slice(0,6).map(x=>esc(x.s.name)+' (MIS '+LK(x.mis)+' vs POS '+LK(x.pos)+')').join('; ')+'. The P&amp;L uses the MIS.</li>':'')+'</ul>';
  const best=D.stores.filter(s=>hasCost(s,wEnd)).map(s=>({s,c:sum(WIN.filter(m=>hasCost(s,m)),m=>pl(s.m[m],RATE).cm2)})).sort((a,b)=>b.c-a.c).slice(0,3);

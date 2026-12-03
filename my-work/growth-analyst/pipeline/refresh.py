@@ -196,6 +196,7 @@ def is_rep(o):
 pos_m = collections.defaultdict(float)
 day = collections.defaultdict(lambda: collections.defaultdict(float))
 bills_day = collections.defaultdict(lambda: collections.defaultdict(int))
+units_day = collections.defaultdict(lambda: collections.defaultdict(float))
 first_bill = {}
 for o in O:
     if o['v'] <= 0:
@@ -203,6 +204,7 @@ for o in O:
     pos_m[(o['k'], mkey(o['d']))] += o['v']
     day[o['k']][o['d']] += o['v']
     bills_day[o['k']][o['d']] += 1
+    units_day[o['k']][o['d']] += o['pb']
     first_bill[o['k']] = min(first_bill.get(o['k'], o['d']), o['d'])
 for k, s in stores.items():
     if not s['open'] and k in first_bill:
@@ -363,17 +365,71 @@ for s in stores.values():  # last 35 days, oldest first: gross and bills per day
     s['sb'] = [bills_day[s['name']].get(x, 0) for x in sorted(set(wk) | set(four))]
     s['posg'] = {k: round(pos_m.get((s['name'], k), 0)) for k in full}
 
+# ---------------------------------------------------------------- daily history (any date range on the page)
+d0 = min(first_bill.values())
+ndays = (end - d0).days + 1
+alld = [d0 + dt.timedelta(days=i) for i in range(ndays)]
+for s in stores.values():
+    k = s['name']
+    s['dg'] = [round(day[k].get(x, 0)) for x in alld]
+    s['db'] = [bills_day[k].get(x, 0) for x in alld]
+    s['du'] = [round(units_day[k].get(x, 0)) for x in alld]
+
+# ---------------------------------------------------------------- kiosk master (sq ft, ASM, city, region)
+KM = os.path.join(HERE, 'kiosk_master.xlsx')
+KM_COLS = ['Kiosk', 'Brand', 'POS login', 'City', 'Region', 'ASM', 'Sq ft', 'Opened', 'Notes']
+inv_alias = {v: k for k, v in alias.items()}
+km = {}
+if os.path.exists(KM):
+    for r in list(openpyxl.load_workbook(KM, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))[1:]:
+        if r and r[0]:
+            km[str(r[0]).strip()] = dict(zip(KM_COLS, list(r) + [None] * 9))
+missing = [s for s in stores.values() if s['name'] not in km]
+if missing:
+    try:
+        from openpyxl.styles import Font, PatternFill
+        wbk = openpyxl.load_workbook(KM) if os.path.exists(KM) else openpyxl.Workbook()
+        ws = wbk.worksheets[0]
+        if ws.max_row <= 1 and not ws['A1'].value:
+            ws.title = 'Kiosks'
+            ws.append(KM_COLS)
+            for c in ws[1]:
+                c.font = Font(bold=True)
+            for col, w in zip('ABCDEFGHI', (38, 12, 34, 16, 16, 18, 9, 12, 40)):
+                ws.column_dimensions[col].width = w
+            ws.freeze_panes = 'A2'
+        for s in sorted(missing, key=lambda x: (x['brand'], x['name'])):
+            cr = CFG['city'].get(s['name'], '|').split('|')
+            ws.append([s['name'], s['brand'], inv_alias.get(s['name'], s['name']), cr[0] if cr[0] != '?' else None,
+                       cr[1] if cr[1] != 'Unmapped' else None, None, None, s['open'], None])
+            for c in ws[ws.max_row][5:7]:
+                c.fill = PatternFill('solid', fgColor='FFF2CC')
+            km[s['name']] = {'Kiosk': s['name']}
+        wbk.save(KM)
+        warn.append('Added %d kiosk(s) to pipeline/kiosk_master.xlsx. Fill in ASM and Sq ft there.' % len(missing))
+    except PermissionError:
+        warn.append('kiosk_master.xlsx is open in Excel, so new kiosks were not added. Close it and refresh.')
+
 # ---------------------------------------------------------------- output
 for s in stores.values():
     s['city'], s['region'] = CFG['city'].get(s['name'], '?|Unmapped').split('|')
+    row = km.get(s['name'], {})
+    if row.get('City'):
+        s['city'] = str(row['City']).strip()
+    if row.get('Region'):
+        s['region'] = str(row['Region']).strip()
+    s['asm'] = str(row['ASM']).strip() if row.get('ASM') else None
+    s['sqft'] = num(row.get('Sq ft')) or None
     s['comp'] = CFG['competitors'].get(s['name'])
     s.pop('plan', None)
     s['m'] = {k: s['m'][k] for k in months if k in s['m']}
 unmapped = [s['name'] for s in stores.values() if s['region'] == 'Unmapped' and s['city'] != 'Pop-up']
+nosq = [s['name'] for s in stores.values() if not s['sqft']]
+noasm = [s['name'] for s in stores.values() if not s['asm']]
 data = {
     'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
-    'cur_days_in_month': days_in_cur, 'insight_months': full, 'week': week,
+    'cur_days_in_month': days_in_cur, 'insight_months': full, 'week': week, 'd0': d0.isoformat(), 'dend': end.isoformat(),
     'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs and official gross to ' + mis_last],
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
@@ -386,11 +442,15 @@ if age > 3:
 if kdate(months[-1]) > kdate(mis_last):
     warn.append('Costs estimated: repeating %s MIS costs, no newer MIS file given (for %s onward).' % (mis_last, months[months.index(mis_last) + 1]))
 if unmapped:
-    warn.append('City unknown for: %s. Add them to pipeline/store_master.json.' % ', '.join(unmapped))
+    warn.append('City unknown for: %s. Add them in pipeline/kiosk_master.xlsx.' % ', '.join(unmapped))
+if nosq:
+    warn.append('Sq ft missing for %d of %d kiosks, so sales per sq ft is blank. Fill the Sq ft column in pipeline/kiosk_master.xlsx.' % (len(nosq), len(stores)))
+if noasm:
+    warn.append('ASM missing for %d of %d kiosks. Fill the ASM column in pipeline/kiosk_master.xlsx.' % (len(noasm), len(stores)))
 
 blob = json.dumps(data, separators=(',', ':'), ensure_ascii=False, default=str)
 os.makedirs(os.path.join(GA, 'data', 'archive'), exist_ok=True)
-json.dump(data, open(os.path.join(GA, 'data', 'dashboard-data.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
+json.dump(data, open(os.path.join(GA, 'data', 'dashboard-data.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), default=str)
 tpl = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 out = tpl.replace('/*DATA*/null', blob.replace('</', '<\\/'))
 # brand logos from the decks (pipeline/brand), embedded so the page stays one file
