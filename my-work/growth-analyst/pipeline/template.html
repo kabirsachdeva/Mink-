@@ -117,6 +117,7 @@ table.pl tr.sel td{background:var(--accent-soft)}
 nav.tabs button.sg{color:#8a6416;font-style:italic}nav.tabs button.sg.on{background:#a0721c;color:#fff;font-style:normal}
 .suggbanner{background:#fdf6e7;border:1px dashed #d9b46a;border-radius:var(--r);padding:9px 14px;margin:0 0 16px;font-size:13.5px;color:#6b4e12}
 .sugg{display:inline;background:#fdf6e7;color:#7a5814;border:1px dashed #d9b46a;border-radius:6px;padding:0 6px;font-size:.95em}.sugg::before{content:'Suggestion: ';font-weight:600}
+.ydue{border-top:1px solid var(--soft);padding-top:12px;margin-top:12px}.ydue h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ydue h3 .btn{margin-left:auto}
 @media(max-width:640px){.wrap{padding:0 12px 40px}.kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px 12px}.filters .lbl{display:none}h2{font-size:20px}.lead{font-size:15.5px}.kpi .v{font-size:21px}header.top .fresh{margin-left:0}.card{padding:14px}}
 @media print{.bar,#tip{display:none}.tab[hidden]{display:block}body{background:#fff}}
 </style>
@@ -248,6 +249,17 @@ nav.tabs button.sg{color:#8a6416;font-style:italic}nav.tabs button.sg.on{backgro
 <div class="meta">Actual numbers from the POS export. The plan to grow repeat customers is under Suggestions: Repeat &amp; WhatsApp.</div>
 <div class="kpis" id="rKpis"></div>
 <div class="card"><h3>Returning-customer bills by kiosk <span class="hint" id="rHint"></span></h3><div class="scroll"><table id="rTable"></table></div></div>
+</section>
+
+<!-- ================= SHADES PAYOUTS ================= -->
+<section class="tab" id="tab-pay" hidden>
+<h2>All Shades: brand payouts</h2>
+<div class="meta" id="yMeta"></div>
+<div class="kpis" id="yKpis"></div>
+<div class="card pbar"><div class="prow"><button type="button" class="btn" id="yDueBtn" style="font-weight:600">Show payout due now</button><span class="hint" id="yDueHint"></span></div>
+<div id="yDue" hidden></div></div>
+<div class="card"><h3>Owed vs paid, by month <span class="hint">payments are applied to the oldest unpaid month first</span></h3><div class="scroll"><table id="yMonths" class="mix"></table></div></div>
+<div class="card"><h3>Payments recorded <span class="hint" id="yLedger"></span></h3><div class="scroll"><table id="yPaid" class="mix"></table></div></div>
 </section>
 
 <!-- ================= ACTION PLAN (suggestions) ================= -->
@@ -436,7 +448,7 @@ function spark(vals){const W=84,H=22;if(!vals.length)return '';const mx=Math.max
  return '<svg class="spark" width="'+W+'" height="'+H+'" aria-hidden="true"><line x1="0" x2="'+W+'" y1="'+y0+'" y2="'+y0+'" stroke="#d9d2c7"/>'+vals.map((v,i)=>v==null?'':'<rect x="'+(i*bw+1)+'" width="'+Math.max(1,bw-2)+'" y="'+Math.min(y(v),y0)+'" height="'+Math.max(1,Math.abs(y(v)-y0))+'" rx="1.5" fill="'+(v<0?'var(--neg)':'var(--s1)')+'"/>').join('')+'</svg>';}
 
 /* ---------- shell ---------- */
-const TABS=[['ov','Overview','n'],['pnl','Kiosk P&L','n'],['mix','Brand mix','n'],['coh','Cohorts','n'],['ins','Kiosk analysis','n'],['cus','Customers','n'],['src','Data & sources','n'],['act','Action plan','s'],['rep','Repeat & WhatsApp','s'],['del','Home delivery','s']];
+const TABS=[['ov','Overview','n'],['pnl','Kiosk P&L','n'],['mix','Brand mix','n'],['coh','Cohorts','n'],['ins','Kiosk analysis','n'],['cus','Customers','n'],['pay','Shades payouts','n'],['src','Data & sources','n'],['act','Action plan','s'],['rep','Repeat & WhatsApp','s'],['del','Home delivery','s']];
 const tb_=g=>TABS.filter(t=>t[2]===g).map(t=>'<button type="button" data-t="'+t[0]+'"'+(g==='s'?' class="sg"':'')+'>'+t[1]+'</button>').join('');
 $('tabs').innerHTML='<span class="ngrp">Actual numbers</span>'+tb_('n')+'<span class="ngrp s">Suggestions &amp; next steps</span>'+tb_('s');
 const show=t=>{TABS.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabs').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.t===t));if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);drawCharts();};
@@ -802,6 +814,38 @@ function renderCoh(){const st=S().filter(s=>s.open&&firstFull(s));
  $('cLead').innerHTML=K.length?'<b>'+K.length+'</b> '+(BRAND==='all'?'kiosks':esc(BRAND)+' kiosks')+' grouped by when they opened. Read the curve left to right to see how a kiosk grows with age, and top to bottom to see whether newer openings start better or worse.':'No kiosks with an opening date for this brand.';
 }
 
+/* ---------- ALL SHADES PAYOUTS ---------- */
+const PY=D.payouts||{brands:{},sku:[],paid:[]};let yOpen=false;
+function payState(){const out={};Object.entries(PY.brands).forEach(([b,o])=>{const ms=Object.keys(o.months).sort((x,y)=>M.indexOf(x)-M.indexOf(y));
+  const rows=ms.map(m=>({m,v:o.months[m][0],q:o.months[m][1],pay:o.months[m][0]*o.share,cur:m===D.cur}));
+  const paidT=sum(PY.paid.filter(x=>x[1]===b),x=>x[2]);let left=paidT;
+  rows.forEach(r=>{const a=Math.max(0,Math.min(left,r.pay));r.paid=a;left-=a;r.bal=r.pay-a;r.st=r.cur?(r.bal<=0.5?'Paid ahead':'Building up'):(r.bal<=0.5?'Paid':a>0?'Part paid':'Due');});
+  const done=rows.filter(r=>!r.cur);out[b]={b,share:o.share,known:o.known,rows,paidT,owed:sum(done,r=>r.pay),due:Math.max(0,sum(done,r=>r.pay)-paidT),accr:sum(rows.filter(r=>r.cur),r=>r.pay),credit:Math.max(0,paidT-sum(rows,r=>r.pay))};});return out;}
+function renderPay(){const P_=payState(),B_=Object.values(P_);
+ $('yMeta').innerHTML='Only for All Shades (ignores the brand switch at the top). We owe each brand its share of what the customer paid, incl. GST, after returns: '+B_.map(x=>esc(x.b)+' '+(x.share*100).toFixed(0)+'%'+(x.known?'':' (assumed)')).join(', ')+'. Sales from the POS to '+esc(dlab(DNE,1))+'. Payments come from <code>'+esc(PY.ledger||'')+'</code>.';
+ if(!B_.length){$('yKpis').innerHTML='';$('yMonths').innerHTML='<tr><td class="hint">No All Shades sales yet.</td></tr>';return;}
+ const due=sum(B_,x=>x.due),owed=sum(B_,x=>x.owed),pd=sum(B_,x=>x.paidT),ac=sum(B_,x=>x.accr);
+ $('yKpis').innerHTML=[['Due now',L(due),'completed months, not yet paid',due>0?'down':''],['Owed to date',L(owed),'all completed months'],['Paid so far',L(pd),PY.paid.length+' payment'+(PY.paid.length===1?'':'s')+' recorded'],['Building up ('+(D.cur||'this month')+')',L(ac),'due when the month closes']].concat(B_.map(x=>[esc(x.b)+' due',L(x.due),x.credit>0?L(x.credit)+' paid in advance':(x.share*100).toFixed(0)+'% of customer price',x.due>0?'down':''])).map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[3]||'')+'">'+k[1]+'</div><div class="d">'+k[2]+'</div></div>').join('');
+ const stc=st=>st==='Due'?'<span class="tag bad">Due</span>':st==='Part paid'?'<span class="tag mtd">Part paid</span>':st==='Paid'||st==='Paid ahead'?'<span class="tag">'+st+'</span>':'<span class="tag est">'+st+'</span>';
+ $('yMonths').innerHTML='<thead><tr><th>Brand</th><th>Month</th><th class="num">Customer paid (incl. GST)</th><th class="num">Pairs</th><th class="num">Brand share</th><th class="num">Owed</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th></tr></thead><tbody>'+
+  B_.map(x=>x.rows.map(r=>'<tr><td>'+esc(x.b)+'</td><td>'+r.m+(r.cur?' (to date)':'')+'</td><td class="num">'+L(r.v)+'</td><td class="num">'+r.q+'</td><td class="num">'+(x.share*100).toFixed(0)+'%</td><td class="num">'+L(r.pay)+'</td><td class="num">'+L(r.paid)+'</td><td class="num '+(r.bal>0.5&&!r.cur?'down':'')+'">'+L(r.bal)+'</td><td>'+stc(r.st)+'</td></tr>').join('')+'<tr class="sub"><td>'+esc(x.b)+' total</td><td></td><td class="num">'+L(sum(x.rows,r=>r.v))+'</td><td class="num">'+sum(x.rows,r=>r.q)+'</td><td></td><td class="num">'+L(sum(x.rows,r=>r.pay))+'</td><td class="num">'+L(x.paidT)+'</td><td class="num">'+L(sum(x.rows,r=>r.pay)-x.paidT)+'</td><td></td></tr>').join('')+'</tbody>';
+ $('yLedger').textContent='from '+(PY.ledger||'');
+ $('yPaid').innerHTML=PY.paid.length?'<thead><tr><th>Date paid</th><th>Brand</th><th class="num">Amount</th><th>For period</th><th>Mode</th><th>Reference</th><th>Notes</th></tr></thead><tbody>'+PY.paid.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0]))).map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1])+'</td><td class="num">'+L(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td><td>'+esc(x[5])+'</td><td>'+esc(x[6])+'</td></tr>').join('')+'</tbody>':'<tbody><tr><td class="hint">No payments recorded yet. After paying a brand, add a row (date, brand, amount, month, UTR) in '+esc(PY.ledger||'')+' and refresh.</td></tr></tbody>';
+ $('yDueHint').textContent=due>0?L(due)+' due across '+B_.filter(x=>x.due>0).length+' brand'+(B_.filter(x=>x.due>0).length>1?'s':''):'Nothing due right now.';
+ $('yDueBtn').textContent=yOpen?'Hide payout due':'Show payout due now';$('yDue').hidden=!yOpen;
+ if(yOpen)$('yDue').innerHTML=B_.map(x=>{const um=x.rows.filter(r=>!r.cur&&r.bal>0.5);if(!um.length)return '<div class="ydue"><h3>'+esc(x.b)+': nothing due</h3>'+(x.accr?'<p class="hint">'+L(x.accr)+' building up for '+esc(D.cur)+'.</p>':'')+'</div>';
+  const set=new Set(um.map(r=>r.m));const sk={};PY.sku.forEach(r=>{if(r[0]!==x.b||!set.has(r[1]))return;const o=sk[r[2]]||(sk[r[2]]={n:r[2],v:0,q:0});o.v+=r[3];o.q+=r[4];});const SKs=Object.values(sk).filter(o=>Math.abs(o.v)>=1).sort((a,b)=>b.v-a.v);
+  return '<div class="ydue"><h3>Pay '+esc(x.b)+': <span class="down">'+L(x.due)+'</span> <button type="button" class="btn" data-csv="'+esc(x.b)+'">Download statement</button></h3>'+
+   '<p class="note" style="margin-top:0">For '+um.map(r=>r.m+(r.paid>0?' (balance '+L(r.bal)+' of '+L(r.pay)+')':' ('+L(r.bal)+')')).join(', ')+'. '+(x.share*100).toFixed(0)+'% of what customers paid, incl. GST, after returns.</p>'+
+   '<div class="scroll"><table class="mix"><thead><tr><th>Product</th><th class="num">Pairs</th><th class="num">Customer paid</th><th class="num">Brand share</th></tr></thead><tbody>'+SKs.map(o=>'<tr><td>'+esc(o.n)+'</td><td class="num">'+o.q+'</td><td class="num">'+L(o.v)+'</td><td class="num">'+L(o.v*x.share)+'</td></tr>').join('')+'</tbody><tfoot><tr><td>Total for these months</td><td class="num">'+sum(SKs,o=>o.q)+'</td><td class="num">'+L(sum(SKs,o=>o.v))+'</td><td class="num">'+L(sum(SKs,o=>o.v)*x.share)+'</td></tr></tfoot></table></div>'+
+   (Math.abs(sum(SKs,o=>o.v)*x.share-sum(um,r=>r.pay))>1?'<p class="note">Product lines total the full months; the amount due is less where part was already paid.</p>':'')+
+   '<p class="note">After paying, add a row in <code>'+esc(PY.ledger||'')+'</code>: date, '+esc(x.b)+', '+Math.round(x.due).toLocaleString('en-IN')+', '+esc(um.map(r=>r.m).join(' + '))+', mode, UTR. Then refresh.</p></div>';}).join('');}
+$('yDueBtn').onclick=()=>{yOpen=!yOpen;renderPay();};
+$('yDue').onclick=e=>{const b=e.target.closest('button[data-csv]');if(!b)return;const x=payState()[b.dataset.csv];const um=x.rows.filter(r=>!r.cur&&r.bal>0.5);const set=new Set(um.map(r=>r.m));
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const L_=['All Shades payout statement: '+x.b,'Basis: '+(x.share*100).toFixed(0)+'% of customer price incl. GST, after returns','','Month,Customer paid,Pairs,Brand share,Already paid,Balance due'].concat(um.map(r=>[r.m,Math.round(r.v),r.q,Math.round(r.pay),Math.round(r.paid),Math.round(r.bal)].join(',')),['Total,,,,,'+Math.round(x.due),'','Product,Month,Pairs,Customer paid,Brand share']);
+ PY.sku.filter(r=>r[0]===x.b&&set.has(r[1])).sort((a,b)=>M.indexOf(a[1])-M.indexOf(b[1])||b[3]-a[3]).forEach(r=>L_.push([q(r[2]),r[1],r[4],r[3],Math.round(r[3]*x.share)].join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([L_.join('\n')],{type:'text/csv'}));a.download='all-shades-payout-'+x.b.toLowerCase().replace(/\s+/g,'-')+'-'+um.map(r=>r.m).join('_')+'.csv';document.body.appendChild(a);a.click();a.remove();};
+
 /* ---------- INSIGHTS ---------- */
 function renderIns(){
  const wEnd=WIN[WIN.length-1];
@@ -883,7 +927,7 @@ function renderRep(){const st=S().filter(s=>s.pos);const w=D.week;
 /* ---------- SOURCES ---------- */
 $('sTable').innerHTML='<tr><th>Input</th><th>File</th><th>Saved</th><th>Used for</th></tr>'+Object.entries(D.sources).map(([k,v])=>'<tr><td><b>'+esc(k)+'</b></td><td>'+(v?esc(v[0]):'<span class="hint">not used this build</span>')+'</td><td>'+(v?esc(v[1]):'')+'</td><td>'+(v?esc(v[2]):'Download "Export Excel" from allscents.themink.cloud/sales (By Location, All time) to add it')+'</td></tr>').join('');
 
-function render(){renderOv();drawPnl();renderMix();renderCoh();renderIns();renderRep();}
+function render(){renderOv();drawPnl();renderMix();renderCoh();renderPay();renderIns();renderRep();}
 render();
 const h=location.hash.slice(1);show(TABS.some(t=>t[0]===h)?h:'ov');
 })();

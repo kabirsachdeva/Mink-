@@ -516,6 +516,39 @@ mix = {'kiosks': sorted(stores), 'brands': list(bidx), 'skus': list(sidx), 'b': 
        'packs': ['Up to 20 ml', '30 ml', '50 ml', '100 ml', 'Over 100 ml', 'Gift set / combo', 'Other'],
        'margin': CFG.get('margins', {})}
 
+# ---------------------------------------------------------------- All Shades brand payouts
+PAY_F = os.path.join(ROOT, 'all-shades', 'AllShades_Payouts.xlsx')
+MG = CFG.get('margins', {})
+shade_k = {k for k, st_ in stores.items() if st_['brand'] == 'All Shades'}
+pay_sales = collections.defaultdict(lambda: collections.defaultdict(lambda: [0.0, 0.0]))
+for (lg, mo, b), x in MIXB.items():
+    kk = lk.get(lg)
+    if kk in shade_k and mo in months:
+        y = pay_sales[b][mo]; y[0] += x[0]; y[1] += x[1]
+pay_sku = collections.defaultdict(lambda: [0.0, 0.0])
+for (lg, mo, name, b), x in MIXS.items():
+    if lk.get(lg) in shade_k and mo in months:
+        y = pay_sku[(b, mo, name)]; y[0] += x[0]; y[1] += x[1]
+paid = []
+if os.path.exists(PAY_F):
+    try:
+        for r in list(openpyxl.load_workbook(PAY_F, data_only=True).worksheets[0].iter_rows(min_row=2, max_col=7, values_only=True)):
+            if r and r[1] and r[2] not in (None, ''):
+                d_ = r[0].date().isoformat() if hasattr(r[0], 'date') else (str(r[0]) if r[0] else '')
+                paid.append([d_, str(r[1]).strip(), num(r[2]), str(r[3] or '').strip(), str(r[4] or '').strip(), str(r[5] or '').strip(), str(r[6] or '').strip()])
+    except PermissionError:
+        warn.append('AllShades_Payouts.xlsx is open in Excel, so payouts were not read. Close it and refresh.')
+else:
+    warn.append('No payout ledger at all-shades/AllShades_Payouts.xlsx, so every payout shows as unpaid.')
+unknown = sorted({x[1] for x in paid} - set(pay_sales))
+if unknown:
+    warn.append('Payout ledger has brand names the POS does not use: %s. Use Ted Smith or Project Shades.' % ', '.join(unknown))
+payouts = {'brands': {b: {'share': round(1 - MG.get(b, MG.get('_default', .55)), 4), 'known': b in MG,
+                          'months': {mo: [round(v[0]), round(v[1])] for mo, v in sorted(ms.items(), key=lambda kv: months.index(kv[0]))}}
+                      for b, ms in pay_sales.items()},
+           'sku': [[b, mo, n, round(v[0]), round(v[1])] for (b, mo, n), v in pay_sku.items() if abs(v[0]) >= 1],
+           'paid': paid, 'ledger': 'all-shades/AllShades_Payouts.xlsx', 'basis': 'customer price incl. GST, after returns'}
+
 data = {
     'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
@@ -524,7 +557,7 @@ data = {
                 'POS': [os.path.basename(pos_f), fdate(pos_f), 'bills to ' + pos_end.strftime('%d %b %Y')],
                 'All Shades MIS': [os.path.basename(shades_f), fdate(shades_f) if os.path.exists(shades_f) else '-', 'All Shades costs'],
                 'Site export': [os.path.basename(site_f), fdate(site_f), 'gross by location after the MIS'] if site_f else None},
-    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix,
+    'warn': warn, 'stores': sorted(stores.values(), key=lambda s: s['name']), 'mix': mix, 'payouts': payouts,
 }
 age = (dt.date.today() - pos_end).days
 if age > 3:
