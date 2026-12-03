@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mink kiosks dashboard</title>
+<title>Mink · Kiosk dashboard</title>
 <style>
-:root{--bg:#f7f5f2;--card:#fff;--ink:#1d1c1a;--muted:#6b665f;--faint:#9a948b;--line:#e8e3dc;--soft:#f2eee8;--accent:#7a4b2a;--accent-soft:#f3e9e1;
+:root{--scents:#DF1D26;--bling:#076DD9;--shades:#F26F20;--mink:#1f1e1c;--brand:var(--mink);--brand-ink:#fff;--bg:#f7f5f2;--card:#fff;--ink:#1d1c1a;--muted:#6b665f;--faint:#9a948b;--line:#e8e3dc;--soft:#f2eee8;--accent:#7a4b2a;--accent-soft:#f3e9e1;
 --s1:#257de0;--s1-soft:#a9cbf3;--neg:#f47230;--up:#17803d;--down:#c2410c;--warn:#9a6700;--warn-bg:#fff6dd;--r:12px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding:0 20px 60px}
-header.top{background:var(--ink);color:#fff}
-header.top .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;padding-top:18px;padding-bottom:14px}
+header.top{background:var(--mink);color:#fff;border-bottom:4px solid var(--brand);transition:border-color .2s}
+.logo{display:inline-flex;color:#fff;line-height:0}.logo svg{height:52px;width:auto}
+header.top .brands{display:flex;gap:8px;align-items:center}
+header.top .brands img{height:22px;width:auto;border-radius:4px;display:block}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-top:14px;padding-bottom:12px}
 header.top h1{font-size:19px;margin:0;font-weight:650;letter-spacing:-.2px}
 header.top .sub{color:#bdb6ac;font-size:13px}
 header.top .fresh{margin-left:auto;font-size:12.5px;color:#d6cfc5}
@@ -21,12 +24,20 @@ nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto
 nav.tabs::-webkit-scrollbar{display:none}
 nav.tabs button{font:inherit;font-size:14px;padding:7px 13px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--muted);white-space:nowrap}
 nav.tabs button:hover{background:var(--soft);color:var(--ink)}
-nav.tabs button.on{background:var(--ink);color:#fff}
+nav.tabs button.on{background:var(--brand);color:var(--brand-ink)}
 .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
 .seg button{font:inherit;font-size:13px;padding:5px 10px;border:0;background:none;cursor:pointer;color:var(--muted);border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+#fBrand button{display:flex;align-items:center;padding:4px 8px}
+#fBrand button img{height:15px;width:auto;display:block;border-radius:3px}
+#fBrand button.on{background:var(--soft);box-shadow:inset 0 -3px 0 var(--brand)}
+.blogo{height:20px;width:auto;border-radius:4px;vertical-align:middle;display:inline-block}
+h2{border-left:4px solid var(--brand);padding-left:10px}
+header.top img[alt='All Shades']{height:15px}header.top img[alt='All Bling']{height:26px}
+#fBrand img[alt='All Shades']{height:10px}#fBrand img[alt='All Bling']{height:18px}
+.blogo[alt='All Shades']{height:13px}.blogo[alt='All Bling']{height:24px}
 .lbl{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.5px}
 main{padding-top:22px}
 .tab[hidden]{display:none}
@@ -97,7 +108,7 @@ tr.sub td{font-weight:600;background:#fbf9f6}tr.cm2 td{font-weight:700;border-to
 </head>
 <body>
 <header class="top"><div class="wrap">
-<h1>Mink kiosks</h1><span class="sub">All Scents · All Shades · All Bling</span>
+<span class="logo"><!--MINK--></span><span class="sub">Kiosk dashboard</span><span class="brands" id="hBrands"></span>
 <span class="fresh" id="fresh"></span>
 </div></header>
 <div class="bar"><div class="wrap">
@@ -291,6 +302,7 @@ tr.sub td{font-weight:600;background:#fbf9f6}tr.cm2 td{font-weight:700;border-to
 
 <script>
 const D=/*DATA*/null;
+const LOGO=/*LOGOS*/null;
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -344,8 +356,12 @@ const show=t=>{TABS.forEach(x=>{$('tab-'+x[0]).hidden=x[0]!==t;});[...$('tabs').
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){show(b.dataset.t);scrollTo({top:0});}};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h))show(h);});
 const brands=['all',...new Set(D.stores.map(s=>s.brand))];
-$('fBrand').innerHTML=brands.map(b=>'<button type="button" data-v="'+esc(b)+'"'+(b==='all'?' class="on"':'')+'>'+(b==='all'?'All':esc(b.replace('All ','')))+'</button>').join('');
-$('fBrand').onclick=e=>{const b=e.target.closest('button');if(!b)return;BRAND=b.dataset.v;[...$('fBrand').children].forEach(x=>x.classList.toggle('on',x===b));render();};
+const BC={'All Scents':['var(--scents)','#fff'],'All Bling':['var(--bling)','#fff'],'All Shades':['var(--shades)','#1d1c1a']};
+const blogo=(b,cls)=>LOGO&&LOGO[b]?'<img class="'+(cls||'blogo')+'" src="'+LOGO[b]+'" alt="'+esc(b)+'">':esc(b);
+$('fBrand').innerHTML=brands.map(b=>'<button type="button" data-v="'+esc(b)+'" title="'+(b==='all'?'All brands':esc(b))+'"'+(b==='all'?' class="on"':'')+'>'+(b==='all'?'All':blogo(b,'x'))+'</button>').join('');
+$('hBrands').innerHTML=brands.filter(b=>b!=='all').map(b=>blogo(b,'x')).join('');
+const theme=()=>{const c=BC[BRAND]||['var(--mink)','#fff'];document.documentElement.style.setProperty('--brand',c[0]);document.documentElement.style.setProperty('--brand-ink',c[1]);};
+$('fBrand').onclick=e=>{const b=e.target.closest('button');if(!b)return;BRAND=b.dataset.v;[...$('fBrand').children].forEach(x=>x.classList.toggle('on',x===b));theme();render();};
 $('fRate').onclick=e=>{const b=e.target.closest('button');if(!b)return;RATE=+b.dataset.v;[...$('fRate').children].forEach(x=>x.classList.toggle('on',x===b));render();};
 const posEnd=D.sources.POS[2].replace('bills to ','');
 $('fresh').innerHTML='Built '+esc(D.built)+' · sales to '+esc(posEnd)+' · costs to '+esc(D.mis_last);
@@ -365,7 +381,7 @@ function renderOv(){const st=S();const bn=BRAND==='all'?'All three brands':BRAND
  $('ovTitle').textContent=bn+': week of '+dfmt(D.week.start)+' to '+dfmt(D.week.end);
  const kdrop=lf.map(s=>({s,d:win(s.sd,N-7,N)-win(s.sd,N-14,N-7)})).sort((a,c)=>c.d-a.d);
  const top2=kdrop.slice(0,2).filter(x=>x.d>0),top2sum=sum(top2,x=>x.d),gain=g-gp;
- let lead='Gross was <b>'+LK(g)+'</b>, '+PS(pc(g,gp))+' on the week before and '+PS(pc(g,g4))+' on the 4-week average. Like-for-like across '+lf.length+' kiosks: <b>'+PS(pc(lg,lgp))+'</b>. Bills '+PS(pc(b,bp))+', average bill '+L(aov)+' ('+PS(pc(aov,aovp))+').';
+ let lead='Gross was <b>'+LK(g)+'</b>, '+PS(pc(g,gp))+' on the week before and '+PS(pc(g,g4))+' on the 4-week average. Like-for-like across '+lf.length+' kiosk'+(lf.length===1?'':'s')+': <b>'+PS(pc(lg,lgp))+'</b>. Bills '+PS(pc(b,bp))+', average bill '+L(aov)+' ('+PS(pc(aov,aovp))+').';
  if(gain>0&&top2.length===2&&top2sum>gain*.6)lead+=' Most of the gain came from two kiosks: '+top2.map(x=>esc(x.s.name)+' ('+SK(x.d)+')').join(' and ')+'.';
  lead+=' In '+LAST+', <b>'+lmPos+' of '+lm.length+'</b> kiosks covered their costs and together made <b class="'+cls(lmC)+'">'+SK(lmC)+'</b> CM2'+(prev?' ('+SK(pmC)+' in '+prev+')':'')+'.';
  $('ovLead').innerHTML=lead;
@@ -405,7 +421,7 @@ function renderOv(){const st=S();const bn=BRAND==='all'?'All three brands':BRAND
  /* brand table */
  const bs=[...new Set(D.stores.map(s=>s.brand))];
  $('ovBrand').innerHTML='<tr><th>Brand</th><th class="num">Kiosks</th><th class="num">Gross '+LAST+'</th><th class="num">CM2 '+LAST+'</th><th class="num">Positive</th><th class="num">Gross, last 7 days</th><th class="num">vs prior week</th></tr>'+bs.map(br=>{const r=D.stores.filter(s=>s.brand===br);const X=r.filter(s=>hasCost(s,LAST)).map(s=>pl(s.m[LAST],RATE));const a=sum(r,s=>win(s.sd,N-7,N)),p=sum(r,s=>win(s.sd,N-14,N-7));
-  return '<tr><td><b>'+esc(br)+'</b></td><td class="num">'+r.length+'</td><td class="num">'+LK(sum(r.filter(s=>s.m[LAST]),s=>s.m[LAST].v[0]))+'</td><td class="num '+cls(sum(X,x=>x.cm2))+'">'+SK(sum(X,x=>x.cm2))+'</td><td class="num">'+X.filter(x=>x.cm2>=0).length+' of '+X.length+'</td><td class="num">'+LK(a)+'</td><td class="num '+cls(pc(a,p))+'">'+PS(pc(a,p))+'</td></tr>';}).join('');
+  return '<tr><td>'+blogo(br)+'</td><td class="num">'+r.length+'</td><td class="num">'+LK(sum(r.filter(s=>s.m[LAST]),s=>s.m[LAST].v[0]))+'</td><td class="num '+cls(sum(X,x=>x.cm2))+'">'+SK(sum(X,x=>x.cm2))+'</td><td class="num">'+X.filter(x=>x.cm2>=0).length+' of '+X.length+'</td><td class="num">'+LK(a)+'</td><td class="num '+cls(pc(a,p))+'">'+PS(pc(a,p))+'</td></tr>';}).join('');
 }
 function drawCharts(){if($('tab-ov').hidden||!charts.gross)return;bars($('chGross'),charts.gross,{label:'Gross by month'});bars($('chCm2'),charts.cm2,{label:'CM2 by month'});bars($('chDaily'),charts.daily,{h:170,label:'Daily gross'});}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawCharts,120);});
@@ -423,7 +439,7 @@ function drawPnl(){const R=rowsFor(),m=$('pMonth').value;
  const pos=C.filter(x=>x.cm2>=0).length,med=median(R.map(x=>x.g));
  $('pKpis').innerHTML=[['Kiosks trading',R.length],['Gross',LK(t.g)],['CM1',LK(t.cm1)],['OPEX',LK(t.opex)],['CM2',SK(t.cm2),cls(t.cm2)],['CM2-positive',pos+' of '+C.length],['Median kiosk gross',LK(med)]].map(k=>'<div class="kpi"><div class="n">'+k[0]+'</div><div class="v '+(k[2]||'')+'">'+k[1]+'</div></div>').join('');
  const six=FULL.slice(-6);
- const cell=(k,x)=>{if(k==='name')return '<td class="kn">'+esc(x.name)+'<div>'+(x.brand!=='All Scents'?'<span class="tag">'+esc(x.brand)+'</span>':'')+(x.est&&!x.nocost?'<span class="tag est">est. costs</span>':'')+(x.mtd?'<span class="tag mtd">MTD '+x.mtd+'d</span>':'')+(x.nocost?'<span class="tag bad">no cost data</span>':'')+(x.src&&x.src!=='MIS'&&x.src!=='All Shades MIS'?'<span class="tag est">gross: '+esc(x.src)+'</span>':'')+'</div></td>';
+ const cell=(k,x)=>{if(k==='name')return '<td class="kn">'+esc(x.name)+'<div>'+(x.brand!=='All Scents'?'<span class="tag" style="background:'+BC[x.brand][0]+';color:'+BC[x.brand][1]+'">'+esc(x.brand)+'</span>':'')+(x.est&&!x.nocost?'<span class="tag est">est. costs</span>':'')+(x.mtd?'<span class="tag mtd">MTD '+x.mtd+'d</span>':'')+(x.nocost?'<span class="tag bad">no cost data</span>':'')+(x.src&&x.src!=='MIS'&&x.src!=='All Shades MIS'?'<span class="tag est">gross: '+esc(x.src)+'</span>':'')+'</div></td>';
   if(k==='city')return '<td>'+esc(x.city)+'</td>';if(k==='age')return '<td class="num">'+(x.age??'–')+'</td>';
   if(k==='tr')return '<td>'+spark(six.map(mm=>hasCost(x.s,mm)?pl(x.s.m[mm],RATE).cm2:null))+'</td>';
   if(/p$/.test(k))return '<td class="num'+(k==='rentp'&&x.rentp>=40?' down':'')+'">'+(x[k]==null?'–':x[k].toFixed(0)+'%')+'</td>';

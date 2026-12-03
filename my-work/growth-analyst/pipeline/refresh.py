@@ -393,6 +393,22 @@ os.makedirs(os.path.join(GA, 'data', 'archive'), exist_ok=True)
 json.dump(data, open(os.path.join(GA, 'data', 'dashboard-data.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=str)
 tpl = open(os.path.join(HERE, 'template.html'), encoding='utf-8').read()
 out = tpl.replace('/*DATA*/null', blob.replace('</', '<\\/'))
+# brand logos from the decks (pipeline/brand), embedded so the page stays one file
+import base64  # noqa: E402
+BR = os.path.join(HERE, 'brand')
+logos = {}
+for k, f in (('All Scents', 'all-scents.png'), ('All Bling', 'all-bling.png'), ('All Shades', 'all-shades.png')):
+    if os.path.exists(os.path.join(BR, f)):
+        logos[k] = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(BR, f), 'rb').read()).decode()
+out = out.replace('/*LOGOS*/null', json.dumps(logos))
+mink_svg = 'MINK'
+if os.path.exists(os.path.join(BR, 'mink.svg')):
+    mink_svg = open(os.path.join(BR, 'mink.svg'), encoding='utf-8').read()
+    mink_svg = re.sub(r'<\?xml[^>]*>', '', mink_svg)
+    head, rest = mink_svg.split('>', 1)
+    head = re.sub(r'\s(width|height)="[^"]*"', '', head)
+    mink_svg = head.replace('<svg ', '<svg role="img" aria-label="Mink Lifestyle Retail" ', 1) + '>' + rest
+out = out.replace('<!--MINK-->', mink_svg)
 dash = os.path.join(GA, 'dashboard.html')
 if os.path.exists(dash) and not args.no_archive:
     stamp = dt.datetime.fromtimestamp(os.path.getmtime(dash)).strftime('%Y-%m-%d-%H%M')
