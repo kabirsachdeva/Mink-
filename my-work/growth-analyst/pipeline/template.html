@@ -513,7 +513,7 @@ const theme=()=>{const c=BC[BRAND]||['var(--mink)','#fff'];document.documentElem
 $('fBrand').onclick=e=>{const b=e.target.closest('button');if(!b)return;BRAND=b.dataset.v;[...$('fBrand').children].forEach(x=>x.classList.toggle('on',x===b));theme();render();};
 $('fRate').onclick=e=>{const b=e.target.closest('button');if(!b)return;RATE=b.dataset.v==='mix'?'mix':+b.dataset.v;[...$('fRate').children].forEach(x=>x.classList.toggle('on',x===b));render();};
 const posEnd=D.sources.POS[2].replace('bills to ','');
-$('fresh').innerHTML='Built '+esc(D.built)+' · sales to '+esc(posEnd)+' · costs to '+esc(D.mis_last);
+$('fresh').innerHTML='Built '+esc(D.built)+' · sales to '+esc(D.sales_to||posEnd)+(D.sales_to?' (cloud), counter detail to '+esc(posEnd):'')+' · costs to '+esc(D.mis_last);
 if(D.warn.length)$('warnbox').innerHTML='<details class="warnbox"><summary>'+D.warn.length+' data note'+(D.warn.length>1?'s':'')+' for this build</summary><ul>'+D.warn.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></details>';
 
 /* ---------- OVERVIEW ---------- */
@@ -583,17 +583,17 @@ const dparts=n=>{const t=new Date(n*864e5);return [t.getUTCFullYear(),t.getUTCMo
 const dlab=(n,yr)=>{const[y,m,d]=dparts(n);return d+' '+MON[m]+(yr?' '+String(y).slice(2):'');};
 const diso=n=>{const[y,m,d]=dparts(n);return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');};
 const addM=(n,k)=>{const[y,m,d]=dparts(n);return UD(y,m+k,d);};
-const DN0=dn(D.d0),DNE=dn(D.dend);
+const DN0=dn(D.d0),DPE=dn(D.dend),DNE=D.sales_iso?dn(D.sales_iso):DPE;  // DPE: last POS day; DNE: last sales day (cloud)
 const mS=k=>{const d=mdate(k);return UD(d.getFullYear(),d.getMonth(),1);};
 const mD=k=>{const d=mdate(k);return new Date(d.getFullYear(),d.getMonth()+1,0).getDate();};
-const dsum=(arr,a,b)=>{let t=0;for(let i=Math.max(a,DN0);i<=Math.min(b,DNE);i++)t+=arr[i-DN0]||0;return t;};
+const dsum=(arr,a,b)=>{let t=0;for(let i=Math.max(a,DN0);i<=Math.min(b,DPE);i++)t+=arr[i-DN0]||0;return t;};
 const MDAYS=30.44;
 const firstDay=s=>s.open?dn(s.open):(Object.keys(s.m).length?mS(M.find(k=>s.m[k])):DN0);
 const vint=(s,b)=>{const o=firstDay(s);return b<o?null:Math.floor((Math.min(b,DNE)-o+1)/MDAYS);};
 function calc(s,a,b,rate){b=Math.min(b,DNE);if(b<a)return null;
  const r={g:0,rent:0,staff:0,lg:0,el:0,bl:0,est:false,mtd:false,nocost:false,costdays:0,src:{}};
  M.forEach(k=>{const ms=mS(k),me=ms+mD(k)-1,lo=Math.max(a,ms),hi=Math.min(b,me);if(hi<lo)return;const e=s.m[k];const c=hi-lo+1;
-  if(e){const full=lo===ms&&hi===me&&!e.mtd;r.g+=full?e.v[0]:dsum(s.dg,lo,hi);const f=c/(e.mtd||mD(k));
+  if(e){const full=(lo===ms&&hi===me&&!e.mtd)||(e.mtd&&e.src==='Cloud'&&lo===ms&&hi===DNE);r.g+=full?e.v[0]:dsum(s.dg,lo,hi);const f=c/(e.mtd||mD(k));
    r.rent+=e.v[1]*f;r.staff+=e.v[2]*f;r.lg+=e.v[3]*f;r.el+=e.v[4]*f;r.bl+=e.v[5]*f;r.costdays+=c;
    if(e.est)r.est=true;if(e.mtd)r.mtd=true;if(e.nocost)r.nocost=true;r.src[full?e.src:'POS']=1;}
   else r.g+=dsum(s.dg,lo,hi);});

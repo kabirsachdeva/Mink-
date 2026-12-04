@@ -82,7 +82,7 @@ for r in rows[1:]:
     m = {}
     for k in mis_months:
         v = [num(r[ci[k + ' ' + c]]) for c in ('Gross', 'Rent', 'Staff', 'Logist', 'Elec', 'Billing')]
-        if v[0] == 0 and v[1] == 0 and v[2] == 0:
+        if not any(v):   # a month with any cost (even billing alone) is kept, so costs match the MIS exactly
             continue
         m[k] = {'v': [round(x) for x in v], 'src': 'MIS'}
     op = r[5].strftime('%Y-%m-%d') if hasattr(r[5], 'strftime') else None
@@ -348,18 +348,27 @@ while d <= dt.date(cur.year, cur.month, 1):
 cur_key = mkey(cur)
 days_in_cur = calendar.monthrange(cur.year, cur.month)[1]
 cur_days = last_full_day.day if mkey(last_full_day) == cur_key else 0
+# Running month: if the cloud export is newer than the POS file, its month-to-date is the sales number.
+# Days counted = full days before the export date (bills keyed on the export day itself ride along).
+cloud_dt = dt.datetime.fromtimestamp(max(os.path.getmtime(f) for f in cloud_files)) if cloud_files else None
+cloud_mtd = bool(cloud_dt and (cloud_dt.date() - dt.timedelta(days=1)) > last_full_day
+                 and mkey(cloud_dt.date() - dt.timedelta(days=1)) == cur_key)
+if cloud_mtd:
+    cur_days = (cloud_dt.date() - dt.timedelta(days=1)).day
 # Sales come from the cloud (allscents.themink.cloud/sales), else the POS export; the MIS only gives costs.
 # MIS gross is kept as 'misg' for the cross-check. Months before the POS starts keep the MIS gross.
 pos_from = mkey(min(o['d'] for o in O))
 for s_ in stores.values():
     for k, e in s_['m'].items():
-        if k == cur_key or kdate(k) <= kdate(pos_from):
+        if k == cur_key:
             continue
-        if (s_['name'], k) in site and site[(s_['name'], k)] > 0:
+        if (s_['name'], k) in site:   # the cloud has this kiosk: its number wins, every closed month, even 0
             g, src_ = site[(s_['name'], k)], 'Cloud'
-        else:
+        elif kdate(k) > kdate(pos_from):
             g, src_ = pos_m.get((s_['name'], k), 0), 'POS'
-        if g > 0:
+        else:
+            continue
+        if g > 0 or src_ == 'Cloud':
             e['misg'] = e['v'][0]; e['v'][0] = round(g); e['src'] = src_
 for s in stores.values():
     known = sorted(s['m'], key=kdate)
@@ -368,7 +377,9 @@ for s in stores.values():
         if k in s['m'] and s['m'][k]['v'][0] > 0:
             continue
         g = site.get((s['name'], k)) or pos_m.get((s['name'], k), 0)
-        if k == cur_key and cur_days:  # MTD: gross through last full day only
+        if k == cur_key and cur_days and cloud_mtd:  # MTD from the cloud export
+            g = site.get((s['name'], k), 0)
+        elif k == cur_key and cur_days:  # MTD: gross through last full day only
             g = sum(v for dd, v in day[s['name']].items() if dd.year == cur.year and dd.month == cur.month and dd <= last_full_day)
         elif k == cur_key:
             continue
@@ -376,7 +387,7 @@ for s in stores.values():
             continue
         plan = s.get('plan', {}).get(k)
         costs = plan or base
-        src = 'Cloud' if site.get((s['name'], k)) and k != cur_key else 'POS'
+        src = 'Cloud' if site.get((s['name'], k)) and (k != cur_key or cloud_mtd) else 'POS'
         e = {'v': [round(g)] + (costs or [0] * 5), 'src': src}
         if not plan:
             e['est'] = 1
@@ -630,7 +641,7 @@ team = {'ga': team_file('growth-analyst', ['*-brief.md']),
                            for f in glob.glob(os.path.join(TEAM, 'retention-manager', '*', '*.md')))}
 
 data = {
-    'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'),
+    'built': dt.datetime.now().strftime('%d %b %Y, %H:%M'), 'sales_to': (cloud_dt.date() - dt.timedelta(days=1)).strftime('%d %b %Y') if cloud_mtd else None, 'sales_iso': (cloud_dt.date() - dt.timedelta(days=1)).isoformat() if cloud_mtd else None,
     'months': months, 'mis_last': mis_last, 'cur': cur_key if cur_days else None, 'cur_days': cur_days,
     'cur_days_in_month': days_in_cur, 'insight_months': full, 'week': week, 'd0': d0.isoformat(), 'dend': end.isoformat(),
     'sources': {'MIS': [os.path.basename(mis_f), fdate(mis_f), 'costs to ' + mis_last + ' (sales come from the cloud)'],
